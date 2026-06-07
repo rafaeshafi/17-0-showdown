@@ -1,0 +1,754 @@
+.page {
+  min-height: 100vh;
+  padding: 40px 20px 80px;
+  display: flex;
+  justify-content: center;
+}
+
+.inner {
+  width: 100%;
+  max-width: 720px;
+  display: flex;
+  flex-direction: column;
+  gap: 48px;
+  animation: fade-up 0.4s ease both;
+}
+
+/* Hero */
+.hero {
+  background: var(--card);
+  border: 1.5px solid var(--border2);
+  border-radius: 20px;
+  padding: 48px 40px;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 16px;
+}
+
+.heroPerfect {
+  background: linear-gradient(135deg, rgba(227,24,55,0.12), rgba(1,51,105,0.15));
+  border-color: rgba(227,24,55,0.5);
+  box-shadow: 0 0 60px rgba(227,24,55,0.15);
+}
+
+.heroEmoji { font-size: 52px; line-height: 1; }
+
+.heroTitle {
+  font-size: clamp(24px, 4vw, 36px);
+  font-weight: 900;
+  color: var(--text);
+  letter-spacing: -0.02em;
+}
+
+.heroSub {
+  font-size: 16px;
+  color: var(--text2);
+  max-width: 500px;
+  line-height: 1.5;
+}
+
+.recordDisplay {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  margin-top: 8px;
+}
+
+.recordBlock {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+}
+
+.recordNum {
+  font-size: 64px;
+  font-weight: 900;
+  line-height: 1;
+  letter-spacing: -0.04em;
+}
+
+.recordLabel {
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  color: var(--text2);
+  text-transform: uppercase;
+}
+
+.recordDash {
+  font-size: 48px;
+  font-weight: 300;
+  color: var(--text3);
+  line-height: 1;
+}
+
+.statRow {
+  display: flex;
+  gap: 32px;
+  margin-top: 8px;
+  flex-wrap: wrap;
+  justify-content: center;
+}
+
+.statItem {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+}
+
+.statNum {
+  font-size: 24px;
+  font-weight: 800;
+  color: var(--text);
+}
+
+.statLbl {
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  color: var(--text3);
+  text-transform: uppercase;
+}
+
+/* Schedule */
+.section {}
+.sectionTitle {
+  font-size: 18px;
+  font-weight: 800;
+  color: var(--text);
+  margin-bottom: 16px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--border);
+}
+
+/* W/L visual timeline */
+.wlTimeline {
+  display: flex;
+  gap: 4px;
+  margin-bottom: 14px;
+  flex-wrap: nowrap;
+  overflow: hidden;
+}
+
+.wlTick {
+  flex: 1;
+  height: 10px;
+  border-radius: 3px;
+  min-width: 0;
+  transition: opacity 0.15s;
+}
+
+.wlTickW { background: #22c55e; }
+.wlTickL { background: #ef4444; }
+.wlTickT { background: #f59e0b; }
+
+.schedule {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.gameRow {
+  display: grid;
+  grid-template-columns: 48px 32px 1fr auto;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 14px;
+  border-radius: 8px;
+  background: var(--card);
+  font-size: 14px;
+}
+
+.resultW { border-left: 3px solid #22c55e; }
+.resultL { border-left: 3px solid #ef4444; }
+.resultT { border-left: 3px solid #f59e0b; }
+
+.gameWk {
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--text3);
+  letter-spacing: 0.06em;
+}
+
+.gameResult {
+  font-weight: 800;
+  font-size: 15px;
+}
+.resultW .gameResult { color: #22c55e; }
+.resultL .gameResult { color: #ef4444; }
+.resultT .gameResult { color: #f59e0b; }
+
+.gameOpp {
+  color: var(--text);
+  font-weight: 500;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+
+.gameLogo {
+  width: 22px;
+  height: 22px;
+  object-fit: contain;
+  flex-shrink: 0;
+  filter: drop-shadow(0 1px 2px rgba(0,0,0,0.4));
+}
+
+.gameScore {
+  font-weight: 700;
+  color: var(--text2);
+  font-size: 14px;
+  white-space: nowrap;
+}
+
+.byeRow {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 8px 14px;
+  border-radius: 8px;
+  background: var(--bg2);
+  border: 1px dashed var(--border2);
+}
+
+.byeWk {
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--text3);
+  letter-spacing: 0.06em;
+}
+
+.byeTag {
+  font-size: 12px;
+  color: var(--text3);
+  letter-spacing: 0.06em;
+}
+
+/* ── Formation field ── */
+.field {
+  background: #1a4d2e;
+  border-radius: 12px;
+  border: 2px solid #2d6b42;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 8px 12px 12px;
+  background-image:
+    repeating-linear-gradient(
+      to bottom,
+      transparent,
+      transparent 48px,
+      rgba(255,255,255,0.04) 48px,
+      rgba(255,255,255,0.04) 50px
+    );
+}
+
+.fieldEndzone {
+  text-align: center;
+  font-size: 9px;
+  font-weight: 800;
+  letter-spacing: 0.18em;
+  color: rgba(255,255,255,0.25);
+  padding: 2px 0;
+}
+
+.fieldLos {
+  position: relative;
+  height: 20px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin: 4px 0;
+}
+.fieldLos::before {
+  content: '';
+  position: absolute;
+  left: 0; right: 0; top: 50%;
+  height: 2px;
+  background: rgba(255,255,255,0.28);
+  border-radius: 1px;
+}
+.fieldLosLabel {
+  position: relative;
+  font-size: 8px;
+  font-weight: 800;
+  letter-spacing: 0.14em;
+  color: rgba(255,255,255,0.4);
+  background: #1a4d2e;
+  padding: 0 8px;
+}
+
+.fieldRow {
+  display: flex;
+  justify-content: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+/* Player tile on formation */
+.tile {
+  width: 62px;
+  border-radius: 8px;
+  padding: 6px 4px 4px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  transition: transform 0.12s;
+}
+.tile:hover { transform: translateY(-2px); }
+
+.tilePos {
+  font-size: 8px;
+  font-weight: 900;
+  letter-spacing: 0.08em;
+  color: rgba(255,255,255,0.65);
+  text-transform: uppercase;
+}
+
+.tileName {
+  font-size: 10px; /* overridden by inline scale */
+  font-weight: 700;
+  color: #fff;
+  text-align: center;
+  line-height: 1.2;
+  white-space: nowrap;
+  overflow: hidden;
+  max-width: 54px; /* tile content width (62px - 4px padding each side) */
+}
+
+.tileOvr {
+  font-size: 13px;
+  font-weight: 900;
+  color: #fff;
+}
+
+.tileYear {
+  font-size: 8px;
+  font-weight: 700;
+  opacity: 0.8;
+}
+
+.tileEmpty {
+  font-size: 14px;
+  color: rgba(255,255,255,0.2);
+}
+
+/* ── Player stats ── */
+.statsGroup {
+  margin-bottom: 24px;
+}
+
+.statsGroupTitle {
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.1em;
+  color: var(--text3);
+  text-transform: uppercase;
+  margin-bottom: 8px;
+  padding-bottom: 6px;
+  border-bottom: 1px solid var(--border);
+}
+
+.statsRow {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 10px 12px;
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  margin-bottom: 4px;
+  flex-wrap: wrap;
+}
+
+.statsInfo {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 130px;
+}
+
+.statsName {
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--text);
+  white-space: nowrap;
+}
+
+.statsYear {
+  font-size: 11px;
+  font-weight: 700;
+  opacity: 0.8;
+}
+
+.statsNums {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  flex: 1;
+  align-items: center;
+}
+
+.statCell {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1px;
+  background: var(--bg3);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 4px 8px;
+  min-width: 44px;
+}
+
+.statCellLbl {
+  font-size: 8px;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  color: var(--text3);
+  text-transform: uppercase;
+}
+
+.statCellVal {
+  font-size: 14px;
+  font-weight: 800;
+  color: var(--text);
+}
+
+/* ── Share card ── */
+.shareCardHint {
+  font-size: 13px;
+  color: var(--text3);
+  margin-bottom: 14px;
+}
+
+.shareCardWrap {
+  border-radius: 12px;
+  overflow: hidden;
+  border: 1px solid var(--border2);
+  display: inline-block;
+  width: 100%;
+}
+
+.screenshotBtn {
+  margin-top: 14px;
+  background: var(--card);
+  border: 1.5px solid var(--border2);
+  color: var(--text);
+  font-size: 15px;
+  font-weight: 700;
+  padding: 13px 36px;
+  border-radius: 100px;
+  transition: background 0.15s, border-color 0.15s, transform 0.1s;
+  display: block;
+}
+
+.screenshotBtn:hover {
+  background: var(--bg2);
+  border-color: var(--text3);
+  transform: translateY(-1px);
+}
+
+.screenshotBtnSaving {
+  opacity: 0.6;
+  cursor: wait;
+}
+
+/* Actions */
+.actions {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  padding-bottom: 40px;
+}
+
+.restartBtn {
+  background: var(--red);
+  color: #fff;
+  font-size: 17px;
+  font-weight: 700;
+  padding: 16px 48px;
+  border-radius: 100px;
+  letter-spacing: 0.01em;
+  transition: background 0.15s, transform 0.1s;
+}
+.restartBtn:hover { background: var(--red2); transform: translateY(-1px); }
+
+.shareHint {
+  font-size: 14px;
+  color: var(--text3);
+}
+
+/* ── Playoff bracket ── */
+.playoff {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-bottom: 12px;
+}
+
+.playoffGame {
+  display: grid;
+  grid-template-columns: 180px 32px 1fr auto;
+  align-items: center;
+  gap: 12px;
+  padding: 11px 14px;
+  border-radius: 8px;
+  background: var(--card);
+  font-size: 14px;
+}
+
+.playoffBye {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 9px 14px;
+  border-radius: 8px;
+  background: rgba(255,255,255,0.02);
+  border: 1px dashed var(--border2);
+}
+
+.playoffRoundLabel {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.07em;
+  color: var(--text3);
+  text-transform: uppercase;
+}
+
+.playoffByeTag {
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  color: var(--text3);
+}
+
+.playoffResult {
+  font-weight: 900;
+  font-size: 15px;
+}
+.resultW .playoffResult { color: #22c55e; }
+.resultL .playoffResult { color: #ef4444; }
+.resultT .playoffResult { color: #f59e0b; }
+
+.playoffGame.resultW { border-left: 3px solid #22c55e; }
+.playoffGame.resultL { border-left: 3px solid #ef4444; }
+.playoffGame.resultT { border-left: 3px solid #f59e0b; }
+
+.playoffOpp {
+  color: var(--text);
+  font-weight: 500;
+}
+
+.playoffScore {
+  font-weight: 700;
+  color: var(--text2);
+  white-space: nowrap;
+}
+
+.superBowlBanner {
+  margin-top: 14px;
+  background: linear-gradient(120deg, #b8860b, #f4c430, #d4af37);
+  color: #1a1000;
+  font-weight: 900;
+  font-size: 20px;
+  letter-spacing: 0.06em;
+  text-align: center;
+  padding: 18px 24px;
+  border-radius: 12px;
+  box-shadow: 0 0 40px rgba(212,175,55,0.35);
+  animation: fade-up 0.5s ease both;
+}
+
+.missedPlayoffs {
+  font-size: 15px;
+  color: var(--text3);
+  padding: 12px 0;
+}
+
+/* Playoff CTA banner */
+.playoffCta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  background: linear-gradient(135deg, rgba(34,197,94,0.10), rgba(16,185,129,0.08));
+  border: 1.5px solid rgba(34,197,94,0.3);
+  border-radius: 16px;
+  padding: 24px 28px;
+  flex-wrap: wrap;
+}
+
+.playoffCtaText {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.playoffCtaBadge {
+  font-size: 13px;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  color: #22c55e;
+  text-transform: uppercase;
+}
+
+.playoffCtaSub {
+  font-size: 15px;
+  color: var(--text2);
+  max-width: 360px;
+}
+
+.playoffCtaBtn {
+  background: #22c55e;
+  color: #fff;
+  font-size: 16px;
+  font-weight: 800;
+  padding: 14px 32px;
+  border-radius: 100px;
+  white-space: nowrap;
+  transition: background 0.15s, transform 0.1s;
+  flex-shrink: 0;
+}
+.playoffCtaBtn:hover { background: #16a34a; transform: translateY(-1px); }
+
+/* Missed playoffs */
+.missedPlayoffsBanner {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  padding: 20px;
+  background: var(--bg2);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  font-size: 16px;
+  color: var(--text3);
+}
+.missedPlayoffsSub {
+  font-size: 13px;
+  color: var(--text3);
+}
+
+/* ── Unit ratings ── */
+.unitGrid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 20px;
+  margin-bottom: 20px;
+}
+@media (max-width: 480px) {
+  .unitGrid { grid-template-columns: 1fr; }
+}
+
+.unitGroup {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 14px 16px;
+}
+
+.unitGroupLabel {
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.12em;
+  color: var(--text3);
+  text-transform: uppercase;
+  margin-bottom: 4px;
+}
+
+.unitBar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.unitBarLabel {
+  font-size: 12px;
+  color: var(--text2);
+  font-weight: 500;
+  min-width: 92px;
+}
+
+.unitBarTrack {
+  flex: 1;
+  height: 6px;
+  background: var(--bg3);
+  border: 1px solid var(--border);
+  border-radius: 3px;
+  overflow: hidden;
+}
+
+.unitBarFill {
+  height: 100%;
+  border-radius: 3px;
+  transition: width 0.6s cubic-bezier(0.25,0.8,0.25,1);
+}
+
+.unitBarVal {
+  font-size: 13px;
+  font-weight: 800;
+  min-width: 28px;
+  text-align: right;
+}
+
+/* Season production row */
+.prodRow {
+  display: flex;
+  gap: 16px;
+  justify-content: center;
+  padding: 14px 0 8px;
+  border-top: 1px solid var(--border);
+}
+
+.prodCell {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+  min-width: 80px;
+}
+
+.prodVal {
+  font-size: 22px;
+  font-weight: 900;
+  color: var(--text);
+  letter-spacing: -0.02em;
+}
+
+.prodLbl {
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  color: var(--text3);
+  text-transform: uppercase;
+}
+
+/* Chemistry notes */
+.chemNotes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  padding-top: 12px;
+}
+
+.chemNote {
+  font-size: 11px;
+  font-weight: 700;
+  padding: 4px 10px;
+  border-radius: 100px;
+  background: rgba(245,158,11,0.15);
+  border: 1px solid rgba(245,158,11,0.3);
+  color: #f59e0b;
+  letter-spacing: 0.02em;
+}

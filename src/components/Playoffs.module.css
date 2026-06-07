@@ -1,0 +1,640 @@
+/* ── Page shell ─────────────────────────────────────────────────────────────── */
+.page {
+  min-height: 100vh;
+  padding: 40px 20px 100px;
+  display: flex;
+  justify-content: center;
+  background: var(--bg);
+}
+
+.inner {
+  width: 100%;
+  max-width: 1020px;
+  display: flex;
+  flex-direction: column;
+  gap: 32px;
+  animation: fade-up 0.35s ease both;
+}
+
+@keyframes fade-up {
+  from { opacity: 0; transform: translateY(16px); }
+  to   { opacity: 1; transform: translateY(0);    }
+}
+
+/* ── Header ──────────────────────────────────────────────────────────────────── */
+.header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+
+.title {
+  font-size: 34px;
+  font-weight: 900;
+  letter-spacing: -0.03em;
+  color: var(--text);
+  margin: 0;
+}
+
+.subtitle {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--text3);
+  margin: 4px 0 0;
+}
+
+.champBadge {
+  background: linear-gradient(135deg, #b8860b, #d4af37);
+  color: #000;
+  font-size: 12px;
+  font-weight: 900;
+  letter-spacing: 0.08em;
+  padding: 6px 14px;
+  border-radius: 100px;
+  white-space: nowrap;
+  align-self: flex-start;
+  margin-top: 6px;
+}
+
+/* ── AFC/NFC conference bar ──────────────────────────────────────────────────── */
+.bracketConferenceBar {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 16px;
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+}
+
+.confLabel {
+  font-size: 12px;
+  font-weight: 900;
+  letter-spacing: 0.10em;
+  text-transform: uppercase;
+  color: var(--red);
+  white-space: nowrap;
+}
+
+.confDivider {
+  flex: 1;
+  height: 1px;
+  background: var(--border2);
+}
+
+.confLabelNfc {
+  font-size: 12px;
+  font-weight: 900;
+  letter-spacing: 0.10em;
+  text-transform: uppercase;
+  color: #d4af37;
+  white-space: nowrap;
+}
+
+/* ── Bracket scroll container ────────────────────────────────────────────────── */
+.bracketScroll {
+  overflow-x: auto;
+  overflow-y: visible;
+  padding-bottom: 8px;
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  padding: 20px 20px 24px;
+}
+
+/* ── Column labels ───────────────────────────────────────────────────────────── */
+.colLabel {
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.10em;
+  text-transform: uppercase;
+  color: var(--text3);
+}
+
+/* ── Team row (TRow) ─────────────────────────────────────────────────────────── */
+.trow {
+  display: flex;
+  align-items: center;
+  padding: 0 10px;
+  gap: 6px;
+  background: var(--bg2);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  overflow: hidden;
+  transition: background 0.15s;
+  box-sizing: border-box;
+}
+
+.trowUser {
+  background: rgba(227, 24, 55, 0.10);
+  border-color: rgba(227, 24, 55, 0.30);
+}
+
+.trowTbd {
+  opacity: 0.45;
+}
+
+.trowWin {
+  background: rgba(34, 197, 94, 0.12);
+  border-color: rgba(34, 197, 94, 0.35);
+}
+
+.trowLoss {
+  background: rgba(239, 68, 68, 0.07);
+  border-color: rgba(239, 68, 68, 0.20);
+  opacity: 0.65;
+}
+
+/* Team logo in bracket row */
+.trowLogo {
+  width: 22px;
+  height: 22px;
+  object-fit: contain;
+  flex-shrink: 0;
+  filter: drop-shadow(0 1px 3px rgba(0,0,0,0.5));
+}
+
+/* Star for user's team (instead of logo) */
+.trowStar {
+  font-size: 13px;
+  color: var(--red);
+  flex-shrink: 0;
+  width: 22px;
+  text-align: center;
+}
+
+.trowName {
+  flex: 1;
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--text);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.trowUser .trowName {
+  color: var(--red);
+}
+
+/* NFC Champion tag */
+.nfcTag {
+  font-size: 8px;
+  font-weight: 900;
+  letter-spacing: 0.08em;
+  color: #d4af37;
+  background: rgba(212, 175, 55, 0.14);
+  border: 1px solid rgba(212, 175, 55, 0.35);
+  border-radius: 3px;
+  padding: 1px 4px;
+  flex-shrink: 0;
+}
+
+.trowRight {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  flex-shrink: 0;
+}
+
+.trowRecord {
+  font-size: 10px;
+  font-weight: 600;
+  color: var(--text3);
+}
+
+.trowScore {
+  font-size: 14px;
+  font-weight: 900;
+  color: var(--text);
+}
+
+.trowBadgeW {
+  font-size: 9px;
+  font-weight: 900;
+  color: #22c55e;
+  background: rgba(34, 197, 94, 0.15);
+  border: 1px solid rgba(34, 197, 94, 0.3);
+  border-radius: 4px;
+  padding: 1px 5px;
+  letter-spacing: 0.05em;
+}
+
+.trowBadgeL {
+  font-size: 9px;
+  font-weight: 900;
+  color: #ef4444;
+  background: rgba(239, 68, 68, 0.12);
+  border: 1px solid rgba(239, 68, 68, 0.25);
+  border-radius: 4px;
+  padding: 1px 5px;
+  letter-spacing: 0.05em;
+}
+
+/* ── Bye row ─────────────────────────────────────────────────────────────────── */
+.byeRow {
+  display: flex;
+  align-items: center;
+  padding: 0 10px;
+  gap: 6px;
+  background: var(--bg2);
+  border: 1px dashed var(--border2);
+  border-radius: 6px;
+  box-sizing: border-box;
+}
+
+.byeRight {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 2px;
+  flex-shrink: 0;
+}
+
+.byeTag {
+  font-size: 9px;
+  font-weight: 900;
+  letter-spacing: 0.08em;
+  color: #f59e0b;
+  background: rgba(245, 158, 11, 0.14);
+  border: 1px solid rgba(245, 158, 11, 0.35);
+  border-radius: 4px;
+  padding: 1px 5px;
+}
+
+/* ── Matchup block ───────────────────────────────────────────────────────────── */
+.matchupBlock {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 0;
+  box-sizing: border-box;
+}
+
+.matchupDivider {
+  height: 1px;
+  background: var(--border);
+  margin: 2px 0;
+}
+
+/* ── Simulate section ────────────────────────────────────────────────────────── */
+.simSection {
+  background: var(--card);
+  border: 1.5px solid var(--border2);
+  border-radius: 20px;
+  padding: 32px 28px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 20px;
+  animation: fade-up 0.3s ease both;
+}
+
+.simRoundLabel {
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--text3);
+  margin: 0;
+}
+
+.simMatchup {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  width: 100%;
+  justify-content: center;
+  flex-wrap: wrap;
+}
+
+.simTeam {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  background: var(--bg2);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 16px 24px;
+  min-width: 160px;
+}
+
+.simTeamUser {
+  background: rgba(227, 24, 55, 0.08);
+  border-color: rgba(227, 24, 55, 0.25);
+}
+
+.simStar {
+  font-size: 22px;
+  color: var(--red);
+}
+
+.simIcon {
+  font-size: 22px;
+}
+
+.simLogo {
+  width: 40px;
+  height: 40px;
+  object-fit: contain;
+  filter: drop-shadow(0 2px 6px rgba(0,0,0,0.4));
+  flex-shrink: 0;
+}
+
+.simTeamName {
+  font-size: 15px;
+  font-weight: 800;
+  color: var(--text);
+  margin: 0;
+}
+
+.simTeamUser .simTeamName {
+  color: var(--red);
+}
+
+.simTeamRecord {
+  font-size: 12px;
+  color: var(--text3);
+  font-weight: 600;
+  margin: 2px 0 0;
+}
+
+.simVs {
+  font-size: 18px;
+  font-weight: 900;
+  color: var(--text3);
+}
+
+.simBtn {
+  background: var(--red);
+  color: #fff;
+  font-size: 17px;
+  font-weight: 800;
+  padding: 16px 52px;
+  border-radius: 100px;
+  transition: background 0.15s, transform 0.12s;
+  box-shadow: 0 4px 20px rgba(227, 24, 55, 0.35);
+  letter-spacing: 0.01em;
+}
+
+.simBtn:hover  { background: var(--red2); transform: translateY(-2px); }
+.simBtn:active { transform: translateY(0); }
+
+/* ── Box score ───────────────────────────────────────────────────────────────── */
+.boxScore {
+  border-radius: 20px;
+  padding: 32px 28px;
+  border: 2px solid transparent;
+  animation: fade-up 0.25s ease both;
+}
+
+.boxScoreW {
+  background: linear-gradient(135deg, rgba(34, 197, 94, 0.09), rgba(16, 185, 129, 0.05));
+  border-color: rgba(34, 197, 94, 0.3);
+}
+
+.boxScoreL {
+  background: linear-gradient(135deg, rgba(239, 68, 68, 0.09), rgba(220, 38, 38, 0.05));
+  border-color: rgba(239, 68, 68, 0.25);
+}
+
+.boxRound {
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--text3);
+  margin: 0 0 20px;
+  text-align: center;
+}
+
+.boxScoreboard {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 24px;
+  margin-bottom: 28px;
+}
+
+.boxSide {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  min-width: 120px;
+}
+
+.boxOppLogo {
+  width: 44px;
+  height: 44px;
+  object-fit: contain;
+  filter: drop-shadow(0 2px 6px rgba(0,0,0,0.4));
+}
+
+.boxTeamLabel {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--text2);
+  text-align: center;
+  max-width: 130px;
+}
+
+.boxNum {
+  font-size: 64px;
+  font-weight: 900;
+  line-height: 1;
+  letter-spacing: -0.04em;
+}
+
+.boxWin  { color: #22c55e; }
+.boxLoss { color: var(--text3); }
+
+.boxDash {
+  font-size: 36px;
+  font-weight: 300;
+  color: var(--text3);
+}
+
+/* Stats table */
+.boxStats {
+  display: flex;
+  gap: 0;
+  align-items: flex-start;
+}
+
+.boxStatCol {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.boxStatHead {
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.10em;
+  text-transform: uppercase;
+  color: var(--text3);
+  margin: 0 0 8px;
+  text-align: center;
+}
+
+.statRow {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 5px 8px;
+  border-radius: 6px;
+  background: var(--bg2);
+}
+
+.statLabel {
+  font-size: 12px;
+  color: var(--text2);
+  font-weight: 500;
+}
+
+.statVal {
+  font-size: 14px;
+  font-weight: 800;
+  color: var(--text);
+}
+
+.boxStatDivider {
+  width: 1px;
+  background: var(--border2);
+  margin: 0 20px;
+  align-self: stretch;
+}
+
+/* ── End screens ─────────────────────────────────────────────────────────────── */
+.endCard {
+  background: var(--card);
+  border: 1.5px solid var(--border2);
+  border-radius: 20px;
+  padding: 48px 32px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 16px;
+  text-align: center;
+  animation: fade-up 0.3s ease both;
+}
+
+.endEmoji {
+  font-size: 56px;
+  line-height: 1;
+}
+
+.endTitle {
+  font-size: 28px;
+  font-weight: 900;
+  color: var(--text);
+  margin: 0;
+}
+
+.endSub {
+  font-size: 15px;
+  color: var(--text2);
+  max-width: 380px;
+  line-height: 1.5;
+  margin: 0;
+}
+
+.champCard {
+  background: linear-gradient(135deg, rgba(184, 134, 11, 0.18), rgba(212, 175, 55, 0.10));
+  border: 2px solid #d4af37;
+  box-shadow: 0 0 60px rgba(212, 175, 55, 0.18);
+  border-radius: 20px;
+  padding: 56px 32px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 16px;
+  text-align: center;
+  animation: fade-up 0.3s ease both;
+}
+
+.champEmoji {
+  font-size: 64px;
+  line-height: 1;
+}
+
+.champTitle {
+  font-size: 30px;
+  font-weight: 900;
+  color: #d4af37;
+  letter-spacing: 0.04em;
+  margin: 0;
+}
+
+.champSub {
+  font-size: 15px;
+  color: var(--text2);
+  margin: 0;
+}
+
+/* ── Restart button ──────────────────────────────────────────────────────────── */
+.restartBtn {
+  background: var(--red);
+  color: #fff;
+  font-size: 15px;
+  font-weight: 700;
+  padding: 14px 44px;
+  border-radius: 100px;
+  margin-top: 8px;
+  transition: background 0.15s, transform 0.1s;
+}
+
+.restartBtn:hover  { background: var(--red2); transform: translateY(-1px); }
+.restartBtn:active { transform: translateY(0); }
+
+/* ── Squad card (post-playoff) ───────────────────────────────────────────────── */
+.squadCardSection {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+  animation: fade-up 0.35s ease both;
+}
+
+.squadCardTitle {
+  font-size: 18px;
+  font-weight: 800;
+  color: var(--text);
+  margin: 0;
+  align-self: flex-start;
+}
+
+.squadCardHint {
+  font-size: 13px;
+  color: var(--text2);
+  margin: 0;
+  align-self: flex-start;
+}
+
+.squadCardWrap {
+  overflow: hidden;
+  border-radius: 12px;
+  box-shadow: 0 4px 32px rgba(0,0,0,0.40);
+  max-width: 100%;
+}
+
+.squadCardBtn {
+  background: var(--red);
+  color: #fff;
+  font-size: 15px;
+  font-weight: 700;
+  padding: 13px 36px;
+  border-radius: 100px;
+  transition: background 0.15s, transform 0.1s;
+}
+
+.squadCardBtn:hover      { background: var(--red2); transform: translateY(-1px); }
+.squadCardBtn:active     { transform: translateY(0); }
+.squadCardBtnSaving      { opacity: 0.6; cursor: not-allowed; }

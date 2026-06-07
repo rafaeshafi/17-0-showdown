@@ -1,0 +1,218 @@
+.page {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 32px 20px;
+  position: relative;
+  overflow: hidden;
+  background: #000; /* fallback while video loads */
+}
+
+/* ── YouTube video background ── */
+.videoBg {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+/* Oversized iframe — YouTube player UI is pushed outside the clipping container */
+.videoFrame {
+  position: absolute;
+  /* Center in the viewport. Height is 130vh so the iframe overflows 15vh above and
+     below the viewport — the parent's overflow:hidden clips it, hiding the YouTube
+     title bar (top) and progress/controls (bottom) that appear at the iframe edges. */
+  top: 50%;
+  left: 50%;
+  width: 231.11vh;  /* 16/9 * 130vh */
+  height: 130vh;
+  min-width: 100vw;
+  min-height: 56.25vw; /* 9/16 * 100vw */
+  transform: translate(-50%, -50%);
+  border: none;
+  filter: brightness(0.65) saturate(1.1);
+}
+
+/* Multi-layer overlay: dark vignette + bottom fade for footer legibility */
+.videoOverlay {
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(ellipse at center, rgba(0,0,0,0.35) 0%, rgba(0,0,0,0.70) 100%),
+    linear-gradient(to bottom, rgba(0,0,0,0.20) 0%, rgba(0,0,0,0.55) 100%);
+}
+
+/* Lift content above the video layers */
+.center,
+.footer {
+  position: relative;
+  z-index: 1;
+}
+
+.center {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 0;
+  animation: fade-up 0.5s ease both;
+}
+
+.badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  background: rgba(227, 24, 55, 0.18);
+  border: 1px solid rgba(227, 24, 55, 0.50);
+  backdrop-filter: blur(8px);
+  color: #ff8899;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  padding: 6px 14px;
+  border-radius: 100px;
+  margin-bottom: 36px;
+}
+
+.dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #e31837;
+  animation: pulse-red 2s ease infinite;
+}
+
+.logo {
+  font-size: clamp(96px, 18vw, 200px);
+  font-weight: 900;
+  line-height: 0.9;
+  letter-spacing: -0.04em;
+  margin-bottom: 32px;
+  display: flex;
+  align-items: center;
+  gap: 0;
+}
+
+.logoNum, .logoZero {
+  color: #fff;
+  text-shadow: 0 2px 24px rgba(0,0,0,0.6);
+}
+
+.logoDash {
+  color: #e31837;
+  margin: 0 4px;
+  display: inline-block;
+  transform: scaleX(0.6);
+}
+
+.headline {
+  font-size: clamp(18px, 3vw, 26px);
+  font-weight: 500;
+  color: #fff;
+  line-height: 1.4;
+  margin-bottom: 14px;
+  text-shadow: 0 1px 8px rgba(0,0,0,0.5);
+}
+
+.sub {
+  font-size: 15px;
+  color: rgba(255,255,255,0.75);
+  margin-bottom: 20px;
+  text-shadow: 0 1px 4px rgba(0,0,0,0.4);
+}
+
+.eraRow {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 6px;
+  margin-bottom: 36px;
+  max-width: 480px;
+}
+
+.eraPill {
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  color: rgba(255,255,255,0.55);
+  background: rgba(255,255,255,0.07);
+  border: 1px solid rgba(255,255,255,0.14);
+  backdrop-filter: blur(4px);
+  border-radius: 100px;
+  padding: 3px 10px;
+  transition: color 0.15s, border-color 0.15s, background 0.15s;
+}
+
+.eraPill:hover {
+  color: #fff;
+  background: rgba(255,255,255,0.12);
+  border-color: rgba(255,255,255,0.30);
+}
+
+.cta {
+  background: #e31837;
+  color: #fff;
+  font-size: 17px;
+  font-weight: 700;
+  padding: 16px 40px;
+  border-radius: 100px;
+  letter-spacing: 0.01em;
+  transition: background 0.15s, transform 0.1s;
+  margin-bottom: 56px;
+}
+
+.cta:hover { background: #ff2244; transform: translateY(-1px); }
+.cta:active { transform: translateY(0); }
+
+.stats {
+  display: flex;
+  align-items: center;
+  gap: 24px;
+  flex-wrap: wrap;
+  justify-content: center;
+}
+
+.stat {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+}
+
+.stat strong {
+  font-size: 28px;
+  font-weight: 800;
+  color: #fff;
+  text-shadow: 0 1px 6px rgba(0,0,0,0.4);
+}
+
+.stat span {
+  font-size: 12px;
+  color: rgba(255,255,255,0.60);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}
+
+.statDivider {
+  width: 1px;
+  height: 36px;
+  background: rgba(255,255,255,0.18);
+}
+
+.footer {
+  position: absolute;
+  bottom: 24px;
+  font-size: 13px;
+  color: rgba(255,255,255,0.45);
+  z-index: 1;
+}
+
+.footer a {
+  color: rgba(255,255,255,0.60);
+  text-decoration: none;
+}
+
+.footer a:hover { color: #fff; }

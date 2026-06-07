@@ -1,0 +1,136 @@
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+:root {
+  --bg: #080c12;
+  --bg2: #0f1520;
+  --bg3: #161e2e;
+  --card: #1a2235;
+  --card2: #1f2a40;
+  --border: rgba(255,255,255,0.08);
+  --border2: rgba(255,255,255,0.14);
+  --red: #e31837;
+  --red2: #ff2244;
+  --navy: #013369;
+  --navy2: #0a4a9f;
+  --gold: #d4af37;
+  --text: #f0f4ff;
+  --text2: #8899bb;
+  --text3: #4a5a7a;
+  --green: #22c55e;
+  --radius: 10px;
+  --radius2: 16px;
+}
+
+/* ── Light mode overrides ────────────────────────────────────────────────────── */
+[data-theme="light"] {
+  --bg:    #f0f4fc;
+  --bg2:   #e4eaf5;
+  --bg3:   #d8e0ef;
+  --card:  #ffffff;
+  --card2: #f5f8ff;
+  --border:  rgba(0,0,0,0.09);
+  --border2: rgba(0,0,0,0.16);
+  --text:  #0f1520;
+  --text2: #3a4a6a;
+  --text3: #7a8aaa;
+}
+
+[data-theme="light"] body { background: var(--bg); color: var(--text); }
+[data-theme="light"] ::-webkit-scrollbar-track { background: var(--bg2); }
+[data-theme="light"] ::-webkit-scrollbar-thumb { background: var(--bg3); }
+
+/* ── Theme toggle button ─────────────────────────────────────────────────────── */
+.themeToggle {
+  position: fixed;
+  top: 14px;
+  right: 14px;
+  z-index: 200;
+  background: var(--card);
+  border: 1.5px solid var(--border2);
+  border-radius: 50%;
+  width: 38px;
+  height: 38px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 17px;
+  cursor: pointer;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.25);
+  transition: transform 0.15s, box-shadow 0.15s;
+  line-height: 1;
+}
+.themeToggle:hover { transform: scale(1.12); box-shadow: 0 4px 14px rgba(0,0,0,0.3); }
+
+html { font-size: 16px; }
+
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif;
+  min-height: 100vh;
+  -webkit-font-smoothing: antialiased;
+}
+
+button {
+  cursor: pointer;
+  border: none;
+  background: none;
+  font-family: inherit;
+  font-size: inherit;
+  color: inherit;
+}
+
+/* Scrollbar */
+::-webkit-scrollbar { width: 6px; }
+::-webkit-scrollbar-track { background: var(--bg2); }
+::-webkit-scrollbar-thumb { background: var(--bg3); border-radius: 3px; }
+
+/* Position chip colors */
+.pos-qb { background: #1d4ed8; }
+.pos-rb { background: #15803d; }
+.pos-wr { background: #7e22ce; }
+.pos-te { background: #0e7490; }
+.pos-ol { background: #c2410c; }
+.pos-dl { background: #991b1b; }
+.pos-lb { background: #92400e; }
+.pos-cb { background: #3730a3; }
+.pos-s  { background: #9d174d; }
+.pos-k    { background: #374151; }
+.pos-edge { background: #7c2d12; }
+
+.pos-chip {
+  display: inline-block;
+  padding: 2px 7px;
+  border-radius: 4px;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+/* Animations */
+@keyframes spin-in {
+  from { opacity: 0; transform: translateY(-12px) scale(0.95); }
+  to   { opacity: 1; transform: translateY(0) scale(1); }
+}
+@keyframes fade-up {
+  from { opacity: 0; transform: translateY(16px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+@keyframes pulse-red {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(227,24,55,0.4); }
+  50%       { box-shadow: 0 0 0 8px rgba(227,24,55,0); }
+}
+@keyframes slot-flash {
+  0%   { background: var(--card2); }
+  50%  { background: rgba(227,24,55,0.25); }
+  100% { background: var(--card2); }
+}
+@keyframes score-count {
+  from { transform: scale(1.4); opacity: 0.6; }
+  to   { transform: scale(1);   opacity: 1; }
+}
+@keyframes reel {
+  0%   { transform: translateY(0); }
+  100% { transform: translateY(-100%); }
+}

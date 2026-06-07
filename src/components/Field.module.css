@@ -1,0 +1,112 @@
+.field {
+  width: 100%;
+  /* Gridiron: mowed-turf alternating stripes + yard-line grid */
+  background-color: #1e6b30;
+  background-image:
+    /* Mowed-turf alternating bands (every ~50px pair) */
+    repeating-linear-gradient(
+      to bottom,
+      rgba(0, 0, 0, 0.08) 0px,
+      rgba(0, 0, 0, 0.08) 50px,
+      rgba(255, 255, 255, 0.03) 50px,
+      rgba(255, 255, 255, 0.03) 100px
+    ),
+    /* Yard lines every 50px */
+    repeating-linear-gradient(
+      to bottom,
+      transparent 0px,
+      transparent 48px,
+      rgba(255, 255, 255, 0.22) 48px,
+      rgba(255, 255, 255, 0.22) 50px,
+      transparent 50px
+    ),
+    /* Hash marks: two thin vertical columns near centre */
+    repeating-linear-gradient(
+      to right,
+      transparent calc(50% - 36px),
+      rgba(255, 255, 255, 0.13) calc(50% - 36px),
+      rgba(255, 255, 255, 0.13) calc(50% - 34px),
+      transparent calc(50% - 34px),
+      transparent calc(50% + 34px),
+      rgba(255, 255, 255, 0.13) calc(50% + 34px),
+      rgba(255, 255, 255, 0.13) calc(50% + 36px),
+      transparent calc(50% + 36px)
+    );
+  border-top: 1px solid rgba(255,255,255,0.10);
+  padding: 10px 6px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.los {
+  height: 2px;
+  background: rgba(255, 255, 255, 0.32);
+  margin: 2px 4px;
+  border-radius: 1px;
+  /* Scrimmage line pops over the yard-line grid */
+  box-shadow: 0 0 4px rgba(255,255,255,0.18);
+}
+
+.row {
+  display: flex;
+  justify-content: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.bubble {
+  width: 46px;
+  height: 46px;
+  border-radius: 50%;
+  background: rgba(255,255,255,0.07);
+  border: 1.5px dashed rgba(255,255,255,0.25);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: all 0.12s;
+  color: rgba(255,255,255,0.45);
+  flex-shrink: 0;
+}
+.bubble:hover {
+  background: rgba(255,255,255,0.13);
+  border-color: rgba(255,255,255,0.38);
+  transform: scale(1.1);
+}
+
+.bubbleFilled {
+  background: var(--slot-color, #1d4ed8);
+  border-color: transparent;
+  border-style: solid;
+  color: #fff;
+}
+
+.bubbleEligible {
+  background: rgba(227,24,55,0.22) !important;
+  border-color: #e31837 !important;
+  border-style: solid !important;
+  color: #ff8899 !important;
+  animation: pulse-red 1.5s ease infinite;
+}
+
+.emptyLabel {
+  font-size: 9px;
+  font-weight: 800;
+  letter-spacing: 0.02em;
+}
+
+/* Full last name, wraps to 2 lines inside the 46px circle */
+.filledLabel {
+  font-size: 8.5px;
+  font-weight: 700;
+  text-align: center;
+  line-height: 1.2;
+  max-width: 40px;
+  word-break: break-word;
+  overflow-wrap: anywhere;
+  overflow: hidden;
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+}

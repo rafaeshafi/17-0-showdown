@@ -1,0 +1,489 @@
+.layout {
+  display: grid;
+  grid-template-columns: 400px 1fr;
+  min-height: 100vh;
+}
+
+@media (max-width: 768px) {
+  .layout {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* ── Sidebar ─────────────────────────────────────────────── */
+.sidebar {
+  background: var(--bg2);
+  border-right: 1px solid var(--border);
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+  overflow-y: auto;
+  max-height: 100vh;
+  position: sticky;
+  top: 0;
+}
+
+.sidebarHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 16px 16px 12px;
+  border-bottom: 1px solid var(--border);
+}
+
+.sideTitle {}
+
+.logoSmall {
+  font-size: 28px;
+  font-weight: 900;
+  letter-spacing: -0.04em;
+  color: var(--text);
+}
+.logoSmall span { color: var(--red); }
+
+.progressPill {
+  background: var(--bg3);
+  border: 1px solid var(--border2);
+  color: var(--text2);
+  font-size: 13px;
+  font-weight: 700;
+  padding: 4px 12px;
+  border-radius: 100px;
+}
+
+.rosterList {
+  display: flex;
+  flex-direction: column;
+  padding: 8px 12px;
+  gap: 2px;
+  flex: 1;
+}
+
+.rosterRow {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 8px;
+  border-radius: 6px;
+  background: transparent;
+  transition: background 0.1s;
+}
+.rosterRowFilled { background: rgba(255,255,255,0.03); }
+
+.rosterName {
+  flex: 1;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.rosterEmpty {
+  flex: 1;
+  font-size: 12px;
+  color: var(--text3);
+}
+
+.rosterYear {
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.02em;
+  flex-shrink: 0;
+  padding: 1px 5px;
+  border-radius: 4px;
+  /* background + color set inline from team colors — always white text */
+}
+
+.teamLogo {
+  width: 22px;
+  height: 22px;
+  object-fit: contain;
+  flex-shrink: 0;
+}
+
+.rosterOvr {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--text2);
+  width: 24px;
+  text-align: right;
+}
+
+.rerollInfo {
+  text-align: center;
+  padding: 8px;
+  font-size: 12px;
+  color: var(--text2);
+  border-top: 1px solid var(--border);
+}
+
+/* ── Main ────────────────────────────────────────────────── */
+.main {
+  padding: 40px 48px;
+  overflow-y: auto;
+}
+
+@media (max-width: 900px) {
+  .main { padding: 24px 20px; }
+}
+
+/* Spin phase */
+.spinSection {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-height: 60vh;
+  gap: 24px;
+  animation: fade-up 0.35s ease both;
+}
+
+.spinTitle {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  color: var(--text3);
+}
+
+.spinCount {
+  font-size: 28px;
+  font-weight: 800;
+  color: var(--text);
+}
+
+.slotDisplay {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.slotBox {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  background: var(--card);
+  border: 1px solid var(--border2);
+  border-radius: var(--radius2);
+  padding: 20px 32px;
+  min-width: 160px;
+  min-height: 80px;
+  justify-content: center;
+  gap: 6px;
+}
+
+.slotBoxLabel {
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  color: var(--text3);
+}
+
+.slotBoxVal {
+  font-size: 18px;
+  font-weight: 800;
+  color: var(--text);
+  text-align: center;
+}
+
+.slotX {
+  font-size: 24px;
+  color: var(--text3);
+}
+
+.spinBtn {
+  background: var(--red);
+  color: #fff;
+  font-size: 17px;
+  font-weight: 700;
+  padding: 16px 48px;
+  border-radius: 100px;
+  letter-spacing: 0.01em;
+  transition: background 0.15s, transform 0.1s, opacity 0.15s;
+}
+.spinBtn:hover:not(:disabled) { background: var(--red2); transform: translateY(-1px); }
+.spinBtn:disabled { opacity: 0.6; cursor: default; }
+.spinBtnSpinning { animation: pulse-red 0.8s ease infinite; }
+
+.viewSquadBtn {
+  font-size: 14px;
+  color: var(--text2);
+  text-decoration: underline;
+  padding: 4px;
+  transition: color 0.15s;
+}
+.viewSquadBtn:hover { color: var(--text); }
+
+/* Pick phase */
+.pickSection {
+  animation: pick-reveal 0.35s ease both;
+}
+
+@keyframes pick-reveal {
+  from { opacity: 0; }
+  to   { opacity: 1; }
+}
+
+.pickHeader {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  margin-bottom: 24px;
+  gap: 16px;
+}
+
+.pickHeaderSub {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  color: var(--text3);
+  margin-bottom: 4px;
+  animation: fade-up 0.25s ease both;
+}
+.pickHeaderSub2 {
+  font-size: 13px;
+  color: var(--text2);
+  margin-top: 4px;
+  animation: fade-up 0.3s 0.18s ease both;
+}
+
+.pickHeaderTeam {
+  font-size: 26px;
+  font-weight: 800;
+  animation: team-reveal 0.5s cubic-bezier(0.16, 1, 0.3, 1) 0.05s both;
+}
+
+@keyframes team-reveal {
+  from {
+    opacity: 0;
+    transform: translateY(-14px) scale(0.93);
+    filter: blur(8px);
+    letter-spacing: 0.06em;
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+    filter: blur(0);
+    letter-spacing: normal;
+  }
+}
+
+.teamBadge {
+  display: inline-block;
+  color: #fff;
+  font-size: 22px;
+  font-weight: 800;
+  padding: 4px 14px 4px 10px;
+  border-radius: 6px;
+  border-left: 4px solid;
+  letter-spacing: 0.01em;
+}
+
+.pickHeaderEra { color: var(--text2); }
+
+.rerollBtn {
+  background: var(--bg3);
+  border: 1px solid var(--border2);
+  color: var(--text);
+  font-size: 13px;
+  font-weight: 600;
+  padding: 8px 16px;
+  border-radius: var(--radius);
+  white-space: nowrap;
+  transition: all 0.15s;
+  flex-shrink: 0;
+}
+.rerollBtn:hover { border-color: var(--red); color: var(--red2); }
+
+.noPlayers {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 20px;
+  padding: 60px 0;
+  color: var(--text2);
+}
+
+.playerList {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.playerRow {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 12px 16px;
+  background: var(--card);
+  border: 1.5px solid var(--border);
+  border-radius: var(--radius);
+  text-align: left;
+  transition: all 0.12s;
+  animation: fade-up 0.3s ease both;
+  cursor: pointer;
+}
+.playerRow:hover {
+  border-color: var(--border2);
+  background: var(--card2);
+  transform: translateX(3px);
+}
+
+.playerOvr {
+  width: 38px;
+  height: 38px;
+  border-radius: 8px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 16px;
+  font-weight: 800;
+  color: #fff;
+  flex-shrink: 0;
+}
+
+.playerInfo {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.playerName {
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--text);
+}
+
+.playerState {
+  font-size: 12px;
+  color: var(--text2);
+}
+
+.playerStats {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+  margin-top: 4px;
+}
+
+.statPill {
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  background: var(--bg3);
+  border: 1px solid var(--border2);
+  border-radius: 4px;
+  padding: 1px 6px;
+}
+
+.statLabel {
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  color: var(--text3);
+  text-transform: uppercase;
+}
+
+.statVal {
+  font-size: 11px;
+  font-weight: 800;
+  color: var(--text);
+}
+
+.playerPosTags {
+  display: flex;
+  gap: 4px;
+  flex-wrap: wrap;
+}
+
+/* Assign phase */
+.assignSection {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-height: 60vh;
+  gap: 20px;
+  animation: fade-up 0.3s ease both;
+}
+
+.assignTitle {
+  font-size: 28px;
+  font-weight: 800;
+  color: var(--text);
+}
+
+.assignSub {
+  font-size: 16px;
+  color: var(--text2);
+}
+
+.assignBtns {
+  display: flex;
+  gap: 12px;
+  flex-wrap: wrap;
+  justify-content: center;
+}
+
+.assignBtn {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  padding: 20px 32px;
+  background: var(--card);
+  border: 2px solid var(--border2);
+  border-radius: var(--radius2);
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--text);
+  min-width: 120px;
+  transition: all 0.15s;
+}
+.assignBtn:hover {
+  border-color: var(--red);
+  background: rgba(227,24,55,0.1);
+  transform: translateY(-2px);
+}
+
+.cancelBtn {
+  font-size: 14px;
+  color: var(--text2);
+  margin-top: 8px;
+  transition: color 0.15s;
+}
+.cancelBtn:hover { color: var(--text); }
+
+/* Simulating overlay */
+.simulatingOverlay {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-height: 60vh;
+  gap: 20px;
+  animation: fade-up 0.2s ease both;
+}
+
+.simulatingEmoji {
+  font-size: 52px;
+  animation: bounce 0.9s ease infinite;
+}
+
+@keyframes bounce {
+  0%, 100% { transform: translateY(0); }
+  50%       { transform: translateY(-14px); }
+}
+
+.simulatingText {
+  font-size: 22px;
+  font-weight: 800;
+  color: var(--text);
+}
+
+.simulatingSub {
+  font-size: 15px;
+  color: var(--text2);
+}
