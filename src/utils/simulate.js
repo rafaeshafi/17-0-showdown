@@ -199,15 +199,16 @@ function simulateGame(units,opp,chem,seed) {
   const rushYds=Math.round(Math.max(30,112+rushAdv*2.1+(r(2)-0.5)*52));
   const toRisk=Math.max(0,opp.passDef-units.passOff-chem*0.3)/120;
   const tos=r(3)<toRisk?1:0;
-  const tds=Math.max(0,Math.round((passYds+rushYds)/340*(3.4+r(4)*2.6)-tos*0.8));
-  const teamScore=snapToNFL(tds*7+Math.round((1+r(5)*2)*0.78)*3+Math.round((r(6)-0.5)*6));
+  // Realistic TD rate: avg multiplier ~2.5 → ~24 pts/game (NFL average)
+  const tds=Math.max(0,Math.round((passYds+rushYds)/340*(1.5+r(4)*2.0)-tos*0.8));
+  const teamScore=snapToNFL(tds*7+Math.round((1+r(5)*1.4)*0.78)*3+Math.round((r(6)-0.5)*5));
 
   const oppPassAdv=opp.passOff-units.passDef-chem*0.45;
   const oppRushAdv=opp.rushOff-units.rushDef-chem*0.20;
   const oppPassYds=Math.round(Math.max(55,245+oppPassAdv*3.3+(r(7)-0.5)*85));
   const oppRushYds=Math.round(Math.max(25,112+oppRushAdv*2.1+(r(8)-0.5)*52));
-  const oppTds=Math.max(0,Math.round((oppPassYds+oppRushYds)/340*(3.4+r(9)*2.6)));
-  const oppScore=snapToNFL(oppTds*7+Math.round((1+r(10)*1.5)*0.78)*3+Math.round((r(11)-0.5)*6));
+  const oppTds=Math.max(0,Math.round((oppPassYds+oppRushYds)/340*(1.5+r(9)*2.0)));
+  const oppScore=snapToNFL(oppTds*7+Math.round((1+r(10)*1.2)*0.78)*3+Math.round((r(11)-0.5)*5));
 
   return {
     teamScore,oppScore,
@@ -240,10 +241,16 @@ function simulatePlayoffs(units,chem,wins,seed) {
     const pool=PLAYOFF_POOLS[def.key];
     const oppTeam=pool[Math.floor(seeded(seed+ri*333+10000)*pool.length)];
     const g=simulateGame(units,{...oppTeam,home:false},chem,seed+ri*4999+20000);
+    // No ties in playoffs — OT field goal breaks it
+    let pgResult=g.result, pgTeam=g.teamScore, pgOpp=g.oppScore;
+    if (pgResult==='T') {
+      if (seeded(seed+ri*777+55555)>0.5) { pgTeam+=3; pgResult='W'; }
+      else                                { pgOpp +=3; pgResult='L'; }
+    }
     rounds.push({round:def.label,opponent:oppTeam.name,
-                 teamScore:g.teamScore,oppScore:g.oppScore,result:g.result});
-    if (g.result==='L') eliminated=true;
-    if (ri===3&&g.result==='W') wonSuperBowl=true;
+                 teamScore:pgTeam,oppScore:pgOpp,result:pgResult});
+    if (pgResult==='L') eliminated=true;
+    if (ri===3&&pgResult==='W') wonSuperBowl=true;
   }
 
   return {madePlayoffs:true,hasBye,rounds,wonSuperBowl,eliminated};
@@ -409,9 +416,16 @@ export function simulatePlayoffGame(units, chem, roundKey, gameSeed) {
     : Math.max(0, Math.round(r(5) * 1.0));
   const oppSacks   = roundToHalf(Math.max(0, r(6) * 4));
 
+  // No ties in playoffs — simulate OT field goal if needed
+  let { teamScore, oppScore, result } = g;
+  if (result === 'T') {
+    if (seeded(gameSeed + 99991) > 0.5) { teamScore += 3; result = 'W'; }
+    else                                  { oppScore  += 3; result = 'L'; }
+  }
+
   return {
     opponent: opp.name,
-    teamScore: g.teamScore, oppScore: g.oppScore, result: g.result,
+    teamScore, oppScore, result,
     // Our box score
     passYds: g.passYds, rushYds: g.rushYds, passTDs, rushTDs, ints, sacks,
     // Opponent box score
