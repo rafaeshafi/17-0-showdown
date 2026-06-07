@@ -475,7 +475,7 @@ export default function Playoffs({ results, roster, slots, onRestart }) {
                 <span className={styles.simStar}>★</span>
                 <div>
                   <p className={styles.simTeamName}>YOUR TEAM</p>
-                  <p className={styles.simTeamRecord}>{wins}–{losses}</p>
+                  <p className={styles.simTeamRecord}>{wins}–{losses}{ties > 0 ? `–${ties}` : ''}</p>
                 </div>
               </div>
               <div className={styles.simVs}>VS</div>

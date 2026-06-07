@@ -7,24 +7,24 @@ import styles from './Results.module.css';
 // ── Formation layout ──────────────────────────────────────────────────────────
 const FORMATION = {
   casual: [
+    ['k'],                        // K on offensive side (special teams, deepest)
     ['rb1'],
     ['qb'],
     ['wr1', 'te', 'wr2'],
-    null,
+    null,                         // LINE OF SCRIMMAGE
     ['edge1', 'dl1'],
     ['lb1'],
     ['cb1', 's', 'cb2'],
-    ['k'],
   ],
   pro: [
+    ['k'],                        // K on offensive side (special teams, deepest)
     ['rb1', 'rb2'],
     ['qb'],
     ['wr1', 'wr3', 'ol1', 'ol2', 'ol3', 'ol4', 'ol5', 'te', 'wr2'],
-    null,
+    null,                         // LINE OF SCRIMMAGE
     ['edge1', 'dl1', 'dl2', 'edge2'],
     ['lb1', 'lb2', 'lb3'],
     ['cb1', 'fs', 'ss', 'cb2'],
-    ['k'],
   ],
 };
 
@@ -169,7 +169,7 @@ const POS_LABEL = { DL: 'EDGE/DT', QB:'QB', RB:'RB', WR:'WR', TE:'TE', OL:'OL', 
 export function ShareCard({ cardRef, roster, slots, results }) {
   const { wins, losses, ties, pf, pa } = results;
   const overall   = calculateTeamOverall(roster);
-  const narrative = getSeasonNarrative(wins);
+  const narrative = getSeasonNarrative(wins, losses, ties);
   const record    = `${wins}–${losses}${ties > 0 ? `–${ties}` : ''}`;
   const won       = wins > losses;
 
@@ -304,7 +304,7 @@ export default function Results({ results, roster, slots, config, onRestart, onG
   }
 
   const overall   = calculateTeamOverall(roster);
-  const narrative = getSeasonNarrative(wins);
+  const narrative = getSeasonNarrative(wins, losses, ties);
   const perfect   = wins === 17;
 
   const filledSlots = slots

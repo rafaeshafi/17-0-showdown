@@ -598,6 +598,9 @@
   letter-spacing: 0.06em;
   color: #22c55e;
   text-transform: uppercase;
+  display: flex;
+  align-items: center;
+  gap: 5px;
 }
 
 .playoffCtaSub {

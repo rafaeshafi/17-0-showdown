@@ -167,7 +167,7 @@
 
 .trowName {
   flex: 1;
-  font-size: 11px;
+  font-size: 10px;
   font-weight: 700;
   color: var(--text);
   white-space: nowrap;
@@ -176,6 +176,7 @@
   display: flex;
   align-items: center;
   gap: 5px;
+  min-width: 0;
 }
 
 .trowUser .trowName {
@@ -302,6 +303,9 @@
   text-transform: uppercase;
   color: var(--text3);
   margin: 0;
+  display: flex;
+  align-items: center;
+  gap: 5px;
 }
 
 .simMatchup {
@@ -411,6 +415,10 @@
   color: var(--text3);
   margin: 0 0 20px;
   text-align: center;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
 }
 
 .boxScoreboard {

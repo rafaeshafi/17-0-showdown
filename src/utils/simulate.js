@@ -214,6 +214,7 @@ function simulateGame(units,opp,chem,seed) {
     teamScore,oppScore,
     result:teamScore>oppScore?'W':teamScore<oppScore?'L':'T',
     passYds,rushYds,oppPassYds,oppRushYds,
+    tds,oppTds,
   };
 }
 
@@ -398,20 +399,20 @@ export function simulatePlayoffGame(units, chem, roundKey, gameSeed) {
   const opp    = pool[oppIdx];
   const g      = simulateGame(units, { ...opp, home: false }, chem, gameSeed);
 
-  // Box score stats derived from game totals
+  // Box score stats — use tds/oppTds from the game engine so they match the score
   const r = (n) => seeded(gameSeed + n * 173 + 5000);
-  const tds   = Math.max(0, Math.round(g.passYds / 210 + g.rushYds / 330));
+  const tds     = g.tds;
   const passTDs = Math.max(0, Math.round(tds * (0.55 + r(1) * 0.3)));
   const rushTDs = Math.max(0, tds - passTDs);
-  const ints    = g.result === 'L'
+  const ints    = result === 'L'
     ? Math.max(0, Math.round(r(2) * 3))
     : Math.max(0, Math.round(r(2) * 1.2));
   const sacks   = roundToHalf(Math.max(0, (1 + r(3) * 4.5) * (opp.passDef / 85)));
 
-  const oppTds     = Math.max(0, Math.round(g.oppPassYds / 210 + g.oppRushYds / 330));
-  const oppPassTDs = Math.max(0, Math.round(oppTds * (0.55 + r(4) * 0.3)));
-  const oppRushTDs = Math.max(0, oppTds - oppPassTDs);
-  const oppInts    = g.result === 'W'
+  const oppTdsBox  = g.oppTds;
+  const oppPassTDs = Math.max(0, Math.round(oppTdsBox * (0.55 + r(4) * 0.3)));
+  const oppRushTDs = Math.max(0, oppTdsBox - oppPassTDs);
+  const oppInts    = result === 'W'
     ? Math.max(0, Math.round(r(5) * 2.5))
     : Math.max(0, Math.round(r(5) * 1.0));
   const oppSacks   = roundToHalf(Math.max(0, r(6) * 4));
@@ -435,12 +436,13 @@ export function simulatePlayoffGame(units, chem, roundKey, gameSeed) {
 }
 
 // ── Narrative ─────────────────────────────────────────────────────────────────
-export function getSeasonNarrative(wins) {
-  if (wins===17) return {emoji:'🏆',title:'17–0 — PERFECT SEASON!',   sub:'The greatest team ever assembled. Undefeated. Untouchable. Legend.'};
-  if (wins>=15)  return {emoji:'🔥',title:`${wins}–${17-wins} — Dominant`,      sub:'Dynasty-caliber. One of the greatest seasons in NFL history.'};
-  if (wins>=13)  return {emoji:'💪',title:`${wins}–${17-wins} — Playoff Ready`, sub:'A legitimate Super Bowl contender. Elite roster.'};
-  if (wins>=10)  return {emoji:'📈',title:`${wins}–${17-wins} — Playoff Berth`, sub:'Solid season. Dangerous in January.'};
-  if (wins>=8)   return {emoji:'😤',title:`${wins}–${17-wins} — Bubble Team`,   sub:'On the playoff bubble. A few breaks went the wrong way.'};
-  if (wins>=5)   return {emoji:'😞',title:`${wins}–${17-wins} — Rough Season`,  sub:"Talent was there. Execution wasn't."};
-  return           {emoji:'💀',title:`${wins}–${17-wins} — Disaster`,          sub:'Historically bad. Back to the draft board.'};
+export function getSeasonNarrative(wins, losses = 0, ties = 0) {
+  const rec = ties > 0 ? `${wins}–${losses}–${ties}` : `${wins}–${losses}`;
+  if (wins===17) return {emoji:'🏆',title:'17–0 — PERFECT SEASON!',     sub:'The greatest team ever assembled. Undefeated. Untouchable. Legend.'};
+  if (wins>=15)  return {emoji:'🔥',title:`${rec} — Dominant`,           sub:'Dynasty-caliber. One of the greatest seasons in NFL history.'};
+  if (wins>=13)  return {emoji:'💪',title:`${rec} — Playoff Ready`,      sub:'A legitimate Super Bowl contender. Elite roster.'};
+  if (wins>=10)  return {emoji:'📈',title:`${rec} — Playoff Berth`,      sub:'Solid season. Dangerous in January.'};
+  if (wins>=8)   return {emoji:'😤',title:`${rec} — Bubble Team`,        sub:'On the playoff bubble. A few breaks went the wrong way.'};
+  if (wins>=5)   return {emoji:'😞',title:`${rec} — Rough Season`,       sub:"Talent was there. Execution wasn't."};
+  return           {emoji:'💀',title:`${rec} — Disaster`,                sub:'Historically bad. Back to the draft board.'};
 }
