@@ -21,8 +21,9 @@ const STATS_FILTERS = [
 ];
 
 const ERA_FILTERS = [
-  { key: 'all',        label: 'All Eras'       },
+  { key: 'all',        label: 'All'            },
   { key: 'modern',     label: '2010 – Present' },
+  { key: 'all-eras',   label: 'All Eras'       },
   { key: '2020s-era',  label: '2020s'          },
   { key: '2010s-era',  label: '2010s'          },
   { key: '2000s',      label: '2000s'          },

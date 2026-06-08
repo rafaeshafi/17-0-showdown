@@ -9,7 +9,8 @@ import styles from './Results.module.css';
 
 // Maps config.eras → simulate.js eraMode string for leaderboard storage
 function eraSimMode(eras) {
-  if (!eras || eras.length === 0 || eras.includes('all')) return 'modern';
+  if (eras && eras.includes('all')) return 'all-eras';
+  if (!eras || eras.length === 0) return 'modern';
   const e = eras[0];
   return ['1970s','1980s','1990s','2000s','2010s-era','2020s-era'].includes(e) ? e : 'modern';
 }
