@@ -1,5 +1,5 @@
-import { useEffect, useState, useRef } from 'react';
-import { getTotalPlays, getPlaysHistory, subscribePresence } from '../utils/analytics.js';
+import { useEffect, useState } from 'react';
+import { getTotalPlays, getPlaysHistory } from '../utils/analytics.js';
 import styles from './Stats.module.css';
 
 const CONFIGURED = !!(
@@ -30,12 +30,10 @@ function MiniBar({ data }) {
   );
 }
 
-export default function Stats({ onBack }) {
-  const [liveCount,  setLiveCount]  = useState(null);
+export default function Stats({ onBack, liveCount = null }) {
   const [totalPlays, setTotalPlays] = useState(null);
   const [history,    setHistory]    = useState([]);
   const [loading,    setLoading]    = useState(true);
-  const channelRef = useRef(null);
 
   useEffect(() => {
     if (!CONFIGURED) { setLoading(false); return; }
@@ -55,14 +53,7 @@ export default function Stats({ onBack }) {
     }
     load();
 
-    channelRef.current = subscribePresence((count) => {
-      if (!cancelled) setLiveCount(count);
-    });
-
-    return () => {
-      cancelled = true;
-      channelRef.current?.unsubscribe?.();
-    };
+    return () => { cancelled = true; };
   }, []);
 
   const todayCount = history.length

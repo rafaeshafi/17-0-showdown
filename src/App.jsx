@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import Landing from './components/Landing.jsx';
 import Setup from './components/Setup.jsx';
 import Draft from './components/Draft.jsx';
@@ -7,7 +7,7 @@ import Playoffs from './components/Playoffs.jsx';
 import SavedTeams from './components/SavedTeams.jsx';
 import Stats from './components/Stats.jsx';
 import { getSlotsForMode } from './data/schemes.js';
-import { trackPlay } from './utils/analytics.js';
+import { trackPlay, subscribePresence } from './utils/analytics.js';
 
 function emptyRoster(slots) {
   return Object.fromEntries(slots.map(s => [s.id, null]));
@@ -20,6 +20,14 @@ export default function App() {
   const [roster, setRoster]       = useState(emptyRoster(getSlotsForMode('casual')));
   const [rerollsLeft, setRerollsLeft] = useState(1);
   const [results, setResults]     = useState(null);
+  const [liveCount, setLiveCount] = useState(null);
+  const channelRef = useRef(null);
+
+  // Track presence for the whole session — counts everyone with the tab open
+  useEffect(() => {
+    channelRef.current = subscribePresence(setLiveCount);
+    return () => { channelRef.current?.unsubscribe?.(); };
+  }, []);
 
   function startGame(cfg) {
     setConfig(cfg);
@@ -80,7 +88,7 @@ export default function App() {
         <Playoffs results={results} roster={roster} slots={slots} onRestart={restart} />
       )}
       {screen === 'saved-teams' && <SavedTeams onBack={() => setScreen('landing')} />}
-      {screen === 'stats'       && <Stats onBack={() => setScreen('landing')} />}
+      {screen === 'stats'       && <Stats onBack={() => setScreen('landing')} liveCount={liveCount} />}
     </div>
   );
 }

@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, useMemo } from 'react';
 import { NFL_SQUADS } from '../data/players.js';
 import { simulateSeason } from '../utils/simulate.js'; // kept as sync fallback
 import { teamLogoUrl } from '../utils/logos.js';
@@ -193,6 +193,17 @@ export default function Draft({ config, slots, roster, setRoster, rerollsLeft, s
 
   const squadPlayers = squad ? usablePlayersFromSquad(squad) : [];
 
+  // Stable sort/shuffle — recalculated only when the squad changes, not on every re-render.
+  // Without this, Math.random() in the blind-mode comparator fires on every hover/state
+  // update, causing the list to visibly reorder while the user is looking at it.
+  const displayPlayers = useMemo(() => {
+    if (!squadPlayers.length) return [];
+    return showRatings
+      ? [...squadPlayers].sort((a, b) => b.overall - a.overall)
+      : [...squadPlayers].sort(() => Math.random() - 0.5);
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [squad?.id, showRatings]);
+
   return (
     <div className={styles.layout}>
       <aside className={styles.sidebar}>
@@ -322,9 +333,7 @@ export default function Draft({ config, slots, roster, setRoster, rerollsLeft, s
               </div>
             ) : (
               <div className={styles.playerList}>
-                {[...squadPlayers]
-                  .sort(showRatings ? (a, b) => b.overall - a.overall : () => Math.random() - 0.5)
-                  .map((player, i) => {
+                {displayPlayers.map((player, i) => {
                     const stats = getPlayerStats(player);
                     return (
                       <button

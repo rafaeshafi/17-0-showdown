@@ -272,8 +272,8 @@ export function ShareCard({ cardRef, roster, slots, results }) {
 
       {/* Footer */}
       <div style={{ marginTop:18, paddingTop:12, borderTop:`1px solid ${c.border}`, display:'flex', justifyContent:'space-between', alignItems:'center' }}>
-        <span style={{ fontSize:10, fontWeight:700, letterSpacing:'0.08em', color: c.text3 }}>17-0 · NFL DRAFT SIMULATOR</span>
-        <span style={{ fontSize:10, fontWeight:700, letterSpacing:'0.08em', color: c.text3 }}>2010–PRESENT</span>
+        <span style={{ fontSize:10, fontWeight:700, letterSpacing:'0.08em', color: c.text2 }}>17-0 · NFL DRAFT SIMULATOR</span>
+        <span style={{ fontSize:11, fontWeight:800, letterSpacing:'0.02em', color: c.red }}>17-0-ten.vercel.app</span>
       </div>
     </div>
   );
