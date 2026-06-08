@@ -64,19 +64,19 @@ export async function getPlaysHistory(days = 30) {
 
     if (!data) return [];
 
-    // bucket by date string
+    // bucket by local date string (en-CA gives YYYY-MM-DD in local timezone)
     const counts = {};
     for (const row of data) {
-      const day = row.created_at.slice(0, 10);
+      const day = new Date(row.created_at).toLocaleDateString('en-CA');
       counts[day] = (counts[day] || 0) + 1;
     }
 
-    // fill in missing days with 0
+    // fill in missing days with 0 — use local date to match bucket keys
     const result = [];
     for (let i = days - 1; i >= 0; i--) {
       const d = new Date();
       d.setDate(d.getDate() - i);
-      const key = d.toISOString().slice(0, 10);
+      const key = d.toLocaleDateString('en-CA');
       result.push({ date: key, count: counts[key] || 0 });
     }
     return result;
