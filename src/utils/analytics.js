@@ -48,38 +48,30 @@ export async function getTodayPlays() {
   } catch { return null; }
 }
 
-/** Returns play counts grouped by day (last N days) */
+/** Returns play counts grouped by day (last N days).
+ *  Uses per-day COUNT queries so Supabase's max_rows cap never truncates results. */
 export async function getPlaysHistory(days = 30) {
   const sb = getClient();
   if (!sb) return [];
   try {
-    const since = new Date();
-    since.setDate(since.getDate() - days);
-    const { data } = await sb
-      .from('plays')
-      .select('created_at')
-      .gte('created_at', since.toISOString())
-      .order('created_at', { ascending: true })
-      .limit(100000);
+    // Build one count query per day, all in parallel
+    const dayOffsets = Array.from({ length: days }, (_, i) => days - 1 - i);
+    const queries = dayOffsets.map(i => {
+      const start = new Date(); start.setDate(start.getDate() - i); start.setHours(0, 0, 0, 0);
+      const end   = new Date(); end.setDate(end.getDate() - i + 1); end.setHours(0, 0, 0, 0);
+      return sb
+        .from('plays')
+        .select('*', { count: 'exact', head: true })
+        .gte('created_at', start.toISOString())
+        .lt('created_at',  end.toISOString());
+    });
 
-    if (!data) return [];
+    const results = await Promise.all(queries);
 
-    // bucket by local date string (en-CA gives YYYY-MM-DD in local timezone)
-    const counts = {};
-    for (const row of data) {
-      const day = new Date(row.created_at).toLocaleDateString('en-CA');
-      counts[day] = (counts[day] || 0) + 1;
-    }
-
-    // fill in missing days with 0 — use local date to match bucket keys
-    const result = [];
-    for (let i = days - 1; i >= 0; i--) {
-      const d = new Date();
-      d.setDate(d.getDate() - i);
-      const key = d.toLocaleDateString('en-CA');
-      result.push({ date: key, count: counts[key] || 0 });
-    }
-    return result;
+    return dayOffsets.map((i, idx) => {
+      const d = new Date(); d.setDate(d.getDate() - i);
+      return { date: d.toLocaleDateString('en-CA'), count: results[idx].count ?? 0 };
+    });
   } catch { return []; }
 }
 
