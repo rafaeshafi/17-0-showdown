@@ -3,7 +3,16 @@ import { toPng } from 'html-to-image';
 import { calculateTeamOverall, getSeasonNarrative, generatePlayerStats } from '../utils/simulate.js';
 import { teamLogoUrl } from '../utils/logos.js';
 import { saveTeam } from '../utils/savedTeams.js';
+import { ShareCard } from './ShareCard.jsx';
+import LbEntry from './LbEntry.jsx';
 import styles from './Results.module.css';
+
+// Maps config.eras → simulate.js eraMode string for leaderboard storage
+function eraSimMode(eras) {
+  if (!eras || eras.length === 0 || eras.includes('all')) return 'modern';
+  const e = eras[0];
+  return ['1970s','1980s','1990s','2000s','2010s-era','2020s-era'].includes(e) ? e : 'modern';
+}
 
 // ── Formation layout ──────────────────────────────────────────────────────────
 const FORMATION = {
@@ -164,121 +173,6 @@ function StatsGroup({ title, players, seasonTotals }) {
   );
 }
 
-// ── Share card (captured as PNG) ──────────────────────────────────────────────
-const POS_LABEL = { DL: 'EDGE/DT', QB:'QB', RB:'RB', WR:'WR', TE:'TE', OL:'OL', LB:'LB', CB:'CB', S:'S', K:'K' };
-
-export function ShareCard({ cardRef, roster, slots, results }) {
-  const { wins, losses, ties, pf, pa } = results;
-  const overall   = calculateTeamOverall(roster);
-  const narrative = getSeasonNarrative(wins, losses, ties);
-  const record    = `${wins}–${losses}${ties > 0 ? `–${ties}` : ''}`;
-  const won       = wins > losses;
-
-  const topPlayers = slots
-    .map(s => ({ slot: s, player: roster[s.id] }))
-    .filter(({ player }) => Boolean(player))
-    .sort((a, b) => (b.player.overall || 0) - (a.player.overall || 0))
-    .slice(0, 10);
-
-  const c = {
-    bg:      '#0d1117',
-    card:    '#161b26',
-    border:  '#21262d',
-    red:     '#e31837',
-    green:   '#22c55e',
-    gold:    '#d4af37',
-    text:    '#f0f6fc',
-    text2:   '#8b949e',
-    text3:   '#484f58',
-  };
-
-  const accentColor = wins === 17 ? c.gold : wins >= 13 ? c.green : wins >= 9 ? c.red : c.text2;
-
-  const rowStyle = { display:'flex', alignItems:'center', gap:10, padding:'6px 12px', borderRadius:6, background: c.card, marginBottom:4 };
-  const posChipStyle = (pos) => ({
-    fontSize:9, fontWeight:800, letterSpacing:'0.06em',
-    padding:'2px 6px', borderRadius:4, background: POS_BG[pos] || '#374151', color:'#fff', flexShrink:0, minWidth:28, textAlign:'center',
-  });
-
-  return (
-    <div ref={cardRef} style={{
-      width: 560,
-      background: c.bg,
-      fontFamily: '-apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif',
-      color: c.text,
-      padding: '28px 28px 20px',
-      borderRadius: 0,
-    }}>
-      {/* Header */}
-      <div style={{ display:'flex', alignItems:'flex-start', justifyContent:'space-between', marginBottom:20 }}>
-        <div>
-          <div style={{ fontSize:36, fontWeight:900, letterSpacing:'-0.04em', lineHeight:1, color: c.text }}>
-            <span>17</span>
-            <span style={{ color: c.red, margin:'0 2px' }}>—</span>
-            <span>0</span>
-          </div>
-          <div style={{ fontSize:10, fontWeight:700, letterSpacing:'0.10em', color: c.text3, marginTop:3 }}>
-            NFL DRAFT SIMULATOR · 2010–PRESENT
-          </div>
-        </div>
-        <div style={{ textAlign:'right' }}>
-          <div style={{ fontSize:48, fontWeight:900, letterSpacing:'-0.04em', lineHeight:1, color: accentColor }}>
-            {record}
-          </div>
-          <div style={{ fontSize:11, fontWeight:700, color: c.text2, marginTop:4 }}>
-            {narrative.emoji} {narrative.title.replace(/\d+–\d+(–\d+)?\s*—\s*/, '')}
-          </div>
-        </div>
-      </div>
-
-      {/* Divider */}
-      <div style={{ height:1, background: c.border, marginBottom:16 }} />
-
-      {/* Stats row */}
-      <div style={{ display:'flex', gap:0, marginBottom:16 }}>
-        {[
-          { label:'OVR', val: overall },
-          { label:'PF',  val: pf },
-          { label:'PA',  val: pa },
-          { label:'DIFF', val: pf > pa ? `+${pf-pa}` : pf-pa },
-        ].map((s, i) => (
-          <div key={s.label} style={{ flex:1, textAlign:'center', borderRight: i < 3 ? `1px solid ${c.border}` : 'none', padding:'6px 0' }}>
-            <div style={{ fontSize:22, fontWeight:900, color: s.label==='DIFF' ? (pf>pa?c.green:c.red) : c.text }}>{s.val}</div>
-            <div style={{ fontSize:9, fontWeight:700, letterSpacing:'0.08em', color: c.text3 }}>{s.label}</div>
-          </div>
-        ))}
-      </div>
-
-      {/* Divider */}
-      <div style={{ height:1, background: c.border, marginBottom:14 }} />
-
-      {/* Players */}
-      <div style={{ fontSize:9, fontWeight:800, letterSpacing:'0.10em', color: c.text3, marginBottom:8 }}>SQUAD</div>
-      <div>
-        {topPlayers.map(({ slot, player }) => {
-          const pos  = player.positions[0];
-          const last = player.name.split(' ').slice(1).join(' ') || player.name;
-          const year = player._year ? `'${String(player._year).slice(-2)}` : '';
-          return (
-            <div key={slot.id} style={rowStyle}>
-              <span style={posChipStyle(pos)}>{slot.label}</span>
-              <span style={{ flex:1, fontSize:12, fontWeight:700, color: c.text }}>{last}</span>
-              {year && <span style={{ fontSize:10, fontWeight:700, color: player._color || c.text3 }}>{year}</span>}
-              <span style={{ fontSize:14, fontWeight:900, color: c.text2, minWidth:28, textAlign:'right' }}>{player.overall}</span>
-            </div>
-          );
-        })}
-      </div>
-
-      {/* Footer */}
-      <div style={{ marginTop:18, paddingTop:12, borderTop:`1px solid ${c.border}`, display:'flex', justifyContent:'space-between', alignItems:'center' }}>
-        <span style={{ fontSize:10, fontWeight:700, letterSpacing:'0.08em', color: c.text2 }}>17-0 · NFL DRAFT SIMULATOR</span>
-        <span style={{ fontSize:11, fontWeight:800, letterSpacing:'0.02em', color: c.red }}>17-0-ten.vercel.app</span>
-      </div>
-    </div>
-  );
-}
-
 // ── Main component ────────────────────────────────────────────────────────────
 export default function Results({ results, roster, slots, config, onRestart, onGoToPlayoffs }) {
   if (!results) return null;
@@ -286,8 +180,10 @@ export default function Results({ results, roster, slots, config, onRestart, onG
           totalPassYds, totalRushYds, chemistry, chemNotes, units } = results;
 
   const cardRef      = useRef(null);
-  const [saving, setSaving]     = useState(false);
-  const [teamSaved, setTeamSaved] = useState(false);
+  const [saving, setSaving]         = useState(false);
+  const [teamSaved, setTeamSaved]   = useState(false);
+
+  const overall = calculateTeamOverall(roster);
 
   function handleSaveTeam() {
     saveTeam({ roster, slots, results, config });
@@ -310,7 +206,6 @@ export default function Results({ results, roster, slots, config, onRestart, onG
     }
   }
 
-  const overall   = calculateTeamOverall(roster);
   const narrative = getSeasonNarrative(wins, losses, ties);
   const perfect   = wins === 17;
 
@@ -514,6 +409,16 @@ export default function Results({ results, roster, slots, config, onRestart, onG
             {saving ? '⏳ Saving…' : '📷 Download Squad Card'}
           </button>
         </section>}
+
+        {/* ── Leaderboard entry (optional) ── */}
+        <LbEntry
+          wins={wins} losses={losses} ties={ties} ovr={overall}
+          mode={config?.mode ?? 'casual'}
+          eraMode={eraSimMode(config?.eras)}
+          showRatings={config?.showRatings ?? true}
+          madePlayoffs={!!results.playoffs?.madePlayoffs}
+          wonSuperBowl={!!results.playoffs?.wonSuperBowl}
+        />
 
         {/* ── Actions ── */}
         <div className={styles.actions}>

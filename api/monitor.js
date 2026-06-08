@@ -1,5 +1,5 @@
 /**
- * /api/monitor — persistent health monitor for 17-0-ten.vercel.app
+ * /api/monitor — persistent health monitor for 17-0-showdown.com
  *
  * Called by:
  *   - Vercel cron (see vercel.json) — once per hour on Hobby, up to 1/min on Pro
@@ -11,7 +11,7 @@
  *   VITE_SUPABASE_ANON_KEY   — already set for analytics
  */
 
-const LIVE_URL   = 'https://17-0-ten.vercel.app';
+const LIVE_URL   = 'https://17-0-showdown.com';
 const REDDIT_URL = 'https://www.reddit.com/r/Madden/comments/1u07knl/.json?limit=100&raw_json=1';
 
 const BUG_KEYWORDS = [

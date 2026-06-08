@@ -6,8 +6,14 @@ import Results from './components/Results.jsx';
 import Playoffs from './components/Playoffs.jsx';
 import SavedTeams from './components/SavedTeams.jsx';
 import Stats from './components/Stats.jsx';
+import Leaderboard from './components/Leaderboard.jsx';
 import { getSlotsForMode } from './data/schemes.js';
 import { trackPlay, subscribePresence } from './utils/analytics.js';
+import landingStyles from './components/Landing.module.css';
+
+const YT_ID = 'LGIiTQpdzCU';
+// Screens that keep the video background alive
+const VIDEO_SCREENS = new Set(['landing', 'stats', 'saved-teams', 'leaderboard']);
 
 function emptyRoster(slots) {
   return Object.fromEntries(slots.map(s => [s.id, null]));
@@ -54,12 +60,34 @@ export default function App() {
   }
 
   return (
-    <div style={{ minHeight: '100vh', background: 'var(--bg)' }}>
+    <div style={{ minHeight: '100vh' }}>
+      {/* ── Persistent video background — stays mounted across landing/stats/saved-teams/leaderboard ── */}
+      {VIDEO_SCREENS.has(screen) && (
+        <div className={landingStyles.videoBg}>
+          <iframe
+            className={landingStyles.videoFrame}
+            src={`https://www.youtube.com/embed/${YT_ID}?autoplay=1&mute=1&loop=1&playlist=${YT_ID}&controls=0&showinfo=0&rel=0&modestbranding=1&playsinline=1&disablekb=1&iv_load_policy=3&start=35`}
+            title="background"
+            allow="autoplay; encrypted-media"
+            allowFullScreen={false}
+            tabIndex={-1}
+            aria-hidden="true"
+          />
+          {/* Base vignette */}
+          <div className={landingStyles.videoOverlay} />
+          {/* Extra darkening for sub-screens so text stays readable */}
+          {screen !== 'landing' && (
+            <div style={{ position: 'absolute', inset: 0, background: 'rgba(8,9,14,0.78)' }} />
+          )}
+        </div>
+      )}
+
       {screen === 'landing' && (
         <Landing
           onStart={() => setScreen('setup')}
           onSavedTeams={() => setScreen('saved-teams')}
           onStats={() => setScreen('stats')}
+          onLeaderboard={() => setScreen('leaderboard')}
         />
       )}
       {screen === 'setup'   && <Setup onBack={() => setScreen('landing')} onStart={startGame} />}
@@ -85,10 +113,11 @@ export default function App() {
         />
       )}
       {screen === 'playoffs' && results && (
-        <Playoffs results={results} roster={roster} slots={slots} onRestart={restart} />
+        <Playoffs results={results} roster={roster} slots={slots} config={config} onRestart={restart} />
       )}
       {screen === 'saved-teams' && <SavedTeams onBack={() => setScreen('landing')} />}
       {screen === 'stats'       && <Stats onBack={() => setScreen('landing')} liveCount={liveCount} />}
+      {screen === 'leaderboard' && <Leaderboard onBack={() => setScreen('landing')} />}
     </div>
   );
 }

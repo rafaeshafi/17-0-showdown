@@ -18,9 +18,23 @@ const MODES = [
   },
 ];
 
+const ERA_OPTIONS = [
+  { id: 'modern',    label: '2010 – Present', eras: ['2010s', '2020s'] },  // individual year squads (main)
+  { id: '2020s-era', label: '2020s',           eras: ['2020s-era'] },
+  { id: '2010s-era', label: '2010s',           eras: ['2010s-era'] },
+  { id: '2000s',     label: '2000s',           eras: ['2000s'] },
+  { id: '1990s',     label: '1990s',           eras: ['1990s'] },
+  { id: '1980s',     label: '1980s',           eras: ['1980s'] },
+  { id: '1970s',     label: '1970s',           eras: ['1970s'] },
+  { id: 'all',       label: 'All Eras',        eras: ['all'] },
+];
+
 export default function Setup({ onBack, onStart }) {
   const [mode, setMode] = useState('casual');
   const [showRatings, setShowRatings] = useState(true);
+  const [eraId, setEraId] = useState('modern');
+
+  const selectedEra = ERA_OPTIONS.find(e => e.id === eraId);
 
   return (
     <div className={styles.page}>
@@ -51,6 +65,21 @@ export default function Setup({ onBack, onStart }) {
         </section>
 
         <section className={styles.section}>
+          <label className={styles.sectionLabel}>ERA</label>
+          <div className={styles.eraRow}>
+            {ERA_OPTIONS.map(e => (
+              <button
+                key={e.id}
+                className={`${styles.eraChip} ${eraId === e.id ? styles.eraChipActive : ''}`}
+                onClick={() => setEraId(e.id)}
+              >
+                {e.label}
+              </button>
+            ))}
+          </div>
+        </section>
+
+        <section className={styles.section}>
           <label className={styles.sectionLabel}>PLAYER RATINGS</label>
           <div className={styles.rowBtns}>
             <button
@@ -70,7 +99,7 @@ export default function Setup({ onBack, onStart }) {
           </div>
         </section>
 
-        <button className={styles.startBtn} onClick={() => onStart({ mode, showRatings, eras: ['2010s', '2020s'] })}>
+        <button className={styles.startBtn} onClick={() => onStart({ mode, showRatings, eras: selectedEra.eras })}>
           Start Draft →
         </button>
 

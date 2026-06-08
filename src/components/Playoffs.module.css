@@ -94,15 +94,31 @@
 }
 
 /* ── Bracket scroll container ────────────────────────────────────────────────── */
+.bracketScrollWrap {
+  position: relative;
+}
+/* Fade hint on the right so users know the bracket scrolls */
+.bracketScrollWrap::after {
+  content: '';
+  position: absolute;
+  top: 0; right: 0;
+  width: 32px; height: 100%;
+  border-radius: 0 16px 16px 0;
+  background: linear-gradient(to right, transparent, var(--bg, #0f172a) 85%);
+  pointer-events: none;
+}
+
 .bracketScroll {
   overflow-x: auto;
   overflow-y: visible;
-  padding-bottom: 8px;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: none;
   background: var(--card);
   border: 1px solid var(--border);
   border-radius: 16px;
   padding: 20px 20px 24px;
 }
+.bracketScroll::-webkit-scrollbar { display: none; }
 
 /* ── Column labels ───────────────────────────────────────────────────────────── */
 .colLabel {

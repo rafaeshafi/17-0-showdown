@@ -1,10 +1,18 @@
 import { useState, useEffect, useRef } from 'react';
 import { toPng } from 'html-to-image';
-import { getPlayoffOpponent, simulatePlayoffGame } from '../utils/simulate.js';
+import { getPlayoffOpponent, simulatePlayoffGame, calculateTeamOverall } from '../utils/simulate.js';
+import LbEntry from './LbEntry.jsx';
 import { teamLogoUrl } from '../utils/logos.js';
-import { ShareCard } from './Results.jsx';
+import { ShareCard } from './ShareCard.jsx';
 import { saveTeam } from '../utils/savedTeams.js';
 import styles from './Playoffs.module.css';
+
+// Maps config.eras → simulate.js eraMode string for leaderboard storage
+function eraSimMode(eras) {
+  if (!eras || eras.length === 0 || eras.includes('all')) return 'modern';
+  const e = eras[0];
+  return ['1970s','1980s','1990s','2000s','2010s-era','2020s-era'].includes(e) ? e : 'modern';
+}
 
 // ── Layout constants ───────────────────────────────────────────────────────────
 const SH = 52;   // slot height (px) — one team row
@@ -244,8 +252,10 @@ function BoxScore({ game }) {
 }
 
 // ── Main component ─────────────────────────────────────────────────────────────
-export default function Playoffs({ results, roster, slots, onRestart }) {
+export default function Playoffs({ results, roster, slots, config, onRestart }) {
   const { wins, losses, ties, units, chemistry: chem } = results;
+  const overall  = calculateTeamOverall(roster);
+  const mode     = config?.mode ?? 'casual';
   const userSeed = getUserSeed(wins);
   const hasBye   = userSeed === 1;
   const seeds    = buildSeeds(wins, losses, ties, userSeed);
@@ -261,7 +271,7 @@ export default function Playoffs({ results, roster, slots, onRestart }) {
   const cardRef = useRef(null);
 
   function handleSaveTeam() {
-    saveTeam({ roster, slots, results });
+    saveTeam({ roster, slots, results, playoffRun: roundResults });
     setTeamSaved(true);
   }
 
@@ -429,6 +439,7 @@ export default function Playoffs({ results, roster, slots, onRestart }) {
           <div className={styles.confDivider} />
           <div className={styles.confLabelNfc}>🏆 SUPER BOWL</div>
         </div>
+        <div className={styles.bracketScrollWrap}>
         <div className={styles.bracketScroll}>
           <div style={{ position: 'relative', width: BW, height: BH + 40 }}>
 
@@ -471,6 +482,7 @@ export default function Playoffs({ results, roster, slots, onRestart }) {
               </div>
             ))}
           </div>
+        </div>
         </div>
 
         {/* Simulate */}
@@ -524,6 +536,9 @@ export default function Playoffs({ results, roster, slots, onRestart }) {
               Eliminated in the <strong>{lastGame?.roundLabel}</strong>.
               Better luck next season.
             </p>
+            <LbEntry wins={wins} losses={losses} ties={ties} ovr={overall}
+              mode={mode} eraMode={eraSimMode(config?.eras)}
+              madePlayoffs={true} wonSuperBowl={false} />
             <div className={styles.endActions}>
               <button
                 className={`${styles.saveTeamBtn} ${teamSaved ? styles.saveTeamBtnSaved : ''}`}
@@ -543,6 +558,9 @@ export default function Playoffs({ results, roster, slots, onRestart }) {
             <span className={styles.champEmoji}>🏆</span>
             <h2 className={styles.champTitle}>SUPER BOWL CHAMPIONS</h2>
             <p className={styles.champSub}>A dynasty for the ages.</p>
+            <LbEntry wins={wins} losses={losses} ties={ties} ovr={overall}
+              mode={mode} eraMode={eraSimMode(config?.eras)}
+              madePlayoffs={true} wonSuperBowl={true} />
             <div className={styles.endActions}>
               <button
                 className={`${styles.saveTeamBtn} ${teamSaved ? styles.saveTeamBtnSaved : ''}`}

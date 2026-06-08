@@ -2,7 +2,7 @@
 // so the main thread (and UI) stays completely responsive
 import { simulateSeason } from './simulate.js';
 
-self.onmessage = function ({ data: { roster, seed } }) {
-  const results = simulateSeason(roster, null, seed);
+self.onmessage = function ({ data: { roster, seed, eraMode } }) {
+  const results = simulateSeason(roster, null, seed, eraMode || 'modern');
   self.postMessage(results);
 };

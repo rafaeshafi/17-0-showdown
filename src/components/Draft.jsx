@@ -1,9 +1,56 @@
 import { useState, useMemo } from 'react';
 import { NFL_SQUADS } from '../data/players.js';
+import { NFL_SQUADS_1970s } from '../data/players-1970s.js';
+import { NFL_SQUADS_1980s } from '../data/players-1980s.js';
+import { NFL_SQUADS_1990s } from '../data/players-1990s.js';
+import { NFL_SQUADS_2000s } from '../data/players-2000s.js';
+import { NFL_SQUADS_2010s } from '../data/players-2010s.js';
+import { NFL_SQUADS_2020s } from '../data/players-2020s.js';
 import { simulateSeason } from '../utils/simulate.js'; // kept as sync fallback
 import { teamLogoUrl } from '../utils/logos.js';
 import Field from './Field.jsx';
 import styles from './Draft.module.css';
+
+// Modern squads: year-specific entries (e.g. "2019 Chiefs") from the main players.js.
+// Used by the "2010 – Present" (individual year) mode only.
+const MODERN_SQUADS = NFL_SQUADS.filter(s => s.era === '2010s' || s.era === '2020s');
+
+// Era-consolidated pools (one squad per team per decade)
+const ERA_MAP = {
+  '1970s':     NFL_SQUADS_1970s,
+  '1980s':     NFL_SQUADS_1980s,
+  '1990s':     NFL_SQUADS_1990s,
+  '2000s':     NFL_SQUADS_2000s,
+  '2010s-era': NFL_SQUADS_2010s,
+  '2020s-era': NFL_SQUADS_2020s,
+};
+
+// Maps eras array → simulate.js eraMode key for opponent scheduling
+function erasToSimEra(eras) {
+  if (!eras || eras.length === 0 || eras.includes('all')) return 'modern';
+  const e = eras[0];
+  if (['1970s','1980s','1990s','2000s','2010s-era','2020s-era'].includes(e)) return e;
+  return 'modern';
+}
+
+// ── Seeded deterministic shuffle ─────────────────────────────────────────────
+// Uses a simple LCG so the same squad id always produces the same order,
+// regardless of how many times React re-evaluates the memo.
+function seededShuffle(arr, seed) {
+  let s = seed >>> 0;
+  const rng = () => { s = Math.imul(s, 1664525) + 1013904223 | 0; return (s >>> 0) / 4294967296; };
+  const out = [...arr];
+  for (let i = out.length - 1; i > 0; i--) {
+    const j = Math.floor(rng() * (i + 1));
+    [out[i], out[j]] = [out[j], out[i]];
+  }
+  return out;
+}
+seededShuffle.hash = (str) => {
+  let h = 5381;
+  for (let i = 0; i < str.length; i++) h = Math.imul(h, 33) ^ str.charCodeAt(i);
+  return h >>> 0;
+};
 
 // ── Position / stat helpers ───────────────────────────────────────────────────
 const POS_COLOR_CLASS = {
@@ -23,8 +70,25 @@ function filledCount(roster) {
 }
 
 function getEraPool(eras) {
-  if (!eras || eras.includes('all') || eras.length === 0) return NFL_SQUADS;
-  return NFL_SQUADS.filter(s => eras.includes(s.era));
+  if (!eras || eras.length === 0 || eras.includes('all')) {
+    // All Eras uses era-consolidated squads (not individual year squads)
+    return [
+      ...NFL_SQUADS_1970s, ...NFL_SQUADS_1980s,
+      ...NFL_SQUADS_1990s, ...NFL_SQUADS_2000s,
+      ...NFL_SQUADS_2010s, ...NFL_SQUADS_2020s,
+    ];
+  }
+  // "2010 – Present" individual mode: eras = ['2010s','2020s'], route to MODERN_SQUADS
+  if (eras.includes('2010s') || eras.includes('2020s')) {
+    return MODERN_SQUADS.filter(s => eras.includes(s.era));
+  }
+  // Era-consolidated decade modes
+  const pool = [];
+  for (const era of eras) {
+    const squads = ERA_MAP[era];
+    if (squads) pool.push(...squads);
+  }
+  return pool.length > 0 ? pool : MODERN_SQUADS;
 }
 
 function pickRandomSquad(pool, exclude = []) {
@@ -57,7 +121,7 @@ function getPlayerStats(player) {
 }
 
 // ── Run simulation off the main thread (Web Worker) ───────────────────────────
-function startSimulation(roster, seed, onDone) {
+function startSimulation(roster, seed, eraMode, onDone) {
   // Guard so onDone is called exactly once even if both worker and fallback fire
   let settled = false;
   function settle(data) {
@@ -67,9 +131,8 @@ function startSimulation(roster, seed, onDone) {
   }
 
   // Hard timeout: if the worker doesn't post back within 4 s, run synchronously.
-  // (With the homeSet bug fixed this path should never trigger, but it's a safety net.)
   const fallback = setTimeout(() => {
-    try { settle(simulateSeason(roster, null, seed)); }
+    try { settle(simulateSeason(roster, null, seed, eraMode)); }
     catch (e) { console.error('Simulation fallback error:', e); }
   }, 4000);
 
@@ -86,15 +149,15 @@ function startSimulation(roster, seed, onDone) {
     worker.onerror = () => {
       clearTimeout(fallback);
       worker.terminate();
-      try { settle(simulateSeason(roster, null, seed)); }
+      try { settle(simulateSeason(roster, null, seed, eraMode)); }
       catch (e) { console.error('Simulation sync error:', e); }
     };
-    worker.postMessage({ roster, seed });
+    worker.postMessage({ roster, seed, eraMode });
   } catch {
     clearTimeout(fallback);
     // Worker not available — yield one frame so the UI paints, then run sync
     requestAnimationFrame(() => {
-      try { settle(simulateSeason(roster, null, seed)); }
+      try { settle(simulateSeason(roster, null, seed, eraMode)); }
       catch (e) { console.error('Simulation rAF error:', e); }
     });
   }
@@ -102,6 +165,11 @@ function startSimulation(roster, seed, onDone) {
 
 // ── Component ─────────────────────────────────────────────────────────────────
 export default function Draft({ config, slots, roster, setRoster, rerollsLeft, setRerollsLeft, onFinish }) {
+  const isAllEras      = !config.eras || config.eras.includes('all') || config.eras.length === 0;
+  // Multi-era: All Eras mode, or Modern mode which bundles both 2010s + 2020s individual squads.
+  // Single-decade modes (e.g. ['1980s'] or ['2010s-era']) only have one era — no point swapping.
+  const isMultiEraMode = isAllEras || (config.eras && config.eras.length > 1);
+
   const [phase, setPhase]               = useState('spin');
   const [spinning, setSpinning]         = useState(false);
   const [squad, setSquad]               = useState(null);
@@ -110,6 +178,9 @@ export default function Draft({ config, slots, roster, setRoster, rerollsLeft, s
   const [selectedPlayer, setSelectedPlayer] = useState(null);
   const [eligibleSlots, setEligibleSlots]   = useState([]);
   const [simulating, setSimulating]     = useState(false);
+  // Era respin: one per run in any multi-era mode (All Eras or Modern)
+  const [eraReshufflesLeft, setEraReshufflesLeft] = useState(isMultiEraMode ? 1 : 0);
+  const [lastSpunEra, setLastSpunEra]   = useState(null);
 
   const totalFilled = filledCount(roster);
   const totalSlots  = slots.length;
@@ -127,14 +198,14 @@ export default function Draft({ config, slots, roster, setRoster, rerollsLeft, s
     });
   }
 
-  function doSpin(isReroll = false) {
+  function doSpin(isReroll = false, poolOverride = null) {
     if (spinning) return;
     if (isReroll && rerollsLeft <= 0) return;
     if (isReroll) setRerollsLeft(r => r - 1);
     setSpinning(true); setPhase('spin');
     setSelectedPlayer(null); setSquad(null);
 
-    const pool = getEraPool(config.eras);
+    const pool = poolOverride || getEraPool(config.eras);
     let step = 0;
     const interval = setInterval(() => {
       const rand = pool[Math.floor(Math.random() * pool.length)];
@@ -144,12 +215,38 @@ export default function Draft({ config, slots, roster, setRoster, rerollsLeft, s
         clearInterval(interval);
         const chosen = pickRandomSquad(pool, usedSquads);
         setSquad(chosen);
+        setLastSpunEra(chosen.era);
         setSpinLabel('');
         setUsedSquads(prev => [...prev, chosen.id]);
         setSpinning(false);
         setPhase('pick');
       }
     }, 100);
+  }
+
+  // New Team: same year/decade, different franchise. Uses a reroll credit.
+  // Uses squad.decade (specific year in Modern mode, e.g. '2019'; decade string in era modes, e.g. '1980s')
+  // so the year is locked and only the franchise changes.
+  function doTeamReroll() {
+    if (rerollsLeft <= 0 || spinning || !squad) return;
+    const modePool  = getEraPool(config.eras);
+    const sameDecade = modePool.filter(s => s.decade === squad.decade && s.id !== squad.id);
+    const fallback   = modePool.filter(s => s.id !== squad.id);
+    doSpin(true, sameDecade.length > 0 ? sameDecade : (fallback.length > 0 ? fallback : modePool));
+  }
+
+  // New Era / New Year: same franchise, different decade or year. Uses its own eraReshufflesLeft credit.
+  // Franchise is the leading abbreviation in the squad id ('kc' from 'kc-2019' or 'kc-2010s-era').
+  function doEraRespin() {
+    if (eraReshufflesLeft <= 0 || spinning || !squad) return;
+    setEraReshufflesLeft(e => e - 1);
+    const abbr     = squad.id.split('-')[0];
+    const basePool = isAllEras ? getEraPool(['all']) : MODERN_SQUADS;
+    // Same franchise, different year/decade — always keep the team, only change the time period.
+    const sameTeam = basePool.filter(s => s.id.split('-')[0] === abbr && s.decade !== squad.decade);
+    // Fallback (e.g. expansion team with no other era entries): any squad from a different decade.
+    const fallback = basePool.filter(s => s.decade !== squad.decade);
+    doSpin(false, sameTeam.length > 0 ? sameTeam : (fallback.length > 0 ? fallback : basePool));
   }
 
   function handlePickPlayer(player) {
@@ -179,7 +276,8 @@ export default function Draft({ config, slots, roster, setRoster, rerollsLeft, s
     if (filledCount(newRoster) >= totalSlots) {
       setSimulating(true);
       const seed = Date.now();
-      startSimulation(newRoster, seed, (results) => onFinish(newRoster, results));
+      const eraMode = erasToSimEra(config.eras);
+      startSimulation(newRoster, seed, eraMode, (results) => onFinish(newRoster, results));
     } else {
       setPhase('spin');
     }
@@ -194,13 +292,14 @@ export default function Draft({ config, slots, roster, setRoster, rerollsLeft, s
   const squadPlayers = squad ? usablePlayersFromSquad(squad) : [];
 
   // Stable sort/shuffle — recalculated only when the squad changes, not on every re-render.
-  // Without this, Math.random() in the blind-mode comparator fires on every hover/state
-  // update, causing the list to visibly reorder while the user is looking at it.
+  // Blind mode uses a seeded PRNG (squad id → hash → LCG) so the order is always the
+  // same for a given squad, even if React discards the memo cache.
   const displayPlayers = useMemo(() => {
     if (!squadPlayers.length) return [];
-    return showRatings
-      ? [...squadPlayers].sort((a, b) => b.overall - a.overall)
-      : [...squadPlayers].sort(() => Math.random() - 0.5);
+    if (showRatings) return [...squadPlayers].sort((a, b) => b.overall - a.overall);
+    // Deterministic shuffle: same squad id → same order, never calls Math.random()
+    const seed = seededShuffle.hash(squad?.id || 'x');
+    return seededShuffle(squadPlayers, seed);
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [squad?.id, showRatings]);
 
@@ -260,7 +359,10 @@ export default function Draft({ config, slots, roster, setRoster, rerollsLeft, s
                     className={styles.rosterYear}
                     style={{ background: player._color, color: '#fff' }}
                   >
-                    '{String(player._year).slice(-2)}
+                    {/* decade strings like '1970s' → '70s'; year strings like '2019' → '19 */}
+                    {String(player._year).endsWith('s')
+                      ? String(player._year).slice(-3)
+                      : "'" + String(player._year).slice(-2)}
                   </span>
                 )}
 
@@ -319,11 +421,18 @@ export default function Draft({ config, slots, roster, setRoster, rerollsLeft, s
                 </h2>
                 <p className={styles.pickHeaderSub2}>Pick one player — you cannot return to this squad</p>
               </div>
-              {rerollsLeft > 0 && (
-                <button className={styles.rerollBtn} onClick={() => doSpin(true)}>
-                  🔄 Reroll ({rerollsLeft})
-                </button>
-              )}
+              <div className={styles.pickHeaderActions}>
+                {rerollsLeft > 0 && (
+                  <button className={styles.rerollBtn} onClick={doTeamReroll}>
+                    ↺ New Team ({rerollsLeft})
+                  </button>
+                )}
+                {isMultiEraMode && eraReshufflesLeft > 0 && (
+                  <button className={styles.rerollBtn} onClick={doEraRespin}>
+                    🌀 {isAllEras ? 'New Era' : 'New Year'} ({eraReshufflesLeft})
+                  </button>
+                )}
+              </div>
             </div>
 
             {squadPlayers.length === 0 ? (

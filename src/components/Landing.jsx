@@ -1,25 +1,8 @@
 import styles from './Landing.module.css';
 
-const YT_ID = 'LGIiTQpdzCU';
-
-export default function Landing({ onStart, onSavedTeams, onStats }) {
+export default function Landing({ onStart, onSavedTeams, onStats, onLeaderboard }) {
   return (
     <div className={styles.page}>
-
-      {/* ── YouTube background ── */}
-      <div className={styles.videoBg}>
-        <iframe
-          className={styles.videoFrame}
-          src={`https://www.youtube.com/embed/${YT_ID}?autoplay=1&mute=1&loop=1&playlist=${YT_ID}&controls=0&showinfo=0&rel=0&modestbranding=1&playsinline=1&disablekb=1&iv_load_policy=3&start=35`}
-          title="background"
-          allow="autoplay; encrypted-media"
-          allowFullScreen={false}
-          tabIndex={-1}
-          aria-hidden="true"
-        />
-        {/* dark vignette so text stays readable */}
-        <div className={styles.videoOverlay} />
-      </div>
       <div className={styles.center}>
         <div className={styles.badge}>
           <span className={styles.dot} />
@@ -52,6 +35,7 @@ export default function Landing({ onStart, onSavedTeams, onStats }) {
         <div className={styles.navLinks}>
           <button className={styles.navLink} onClick={onSavedTeams}>🗂️ My Teams</button>
           <button className={styles.navLink} onClick={onStats}>📊 Live Stats</button>
+          <button className={styles.navLink} onClick={onLeaderboard}>🏆 Leaderboard</button>
         </div>
 
         <div className={styles.stats}>

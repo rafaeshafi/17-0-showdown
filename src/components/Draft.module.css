@@ -7,6 +7,10 @@
 @media (max-width: 768px) {
   .layout {
     grid-template-columns: 1fr;
+    /* Without this, the 100vh min-height stretches both rows to ~50vh each,
+       trapping the player list inside an internal overflow-y:auto scroll zone
+       that fights with natural page-scroll on mobile. */
+    min-height: unset;
   }
   /* On mobile: show the action area (player list / spin) first,
      roster sidebar below. Also remove sticky so it scrolls normally. */
@@ -20,6 +24,8 @@
   .main {
     order: 1;
     min-height: unset;
+    /* Let the page scroll naturally — no internal scroll container on mobile. */
+    overflow-y: visible;
   }
   /* Remove the 60vh tall-centred layout — on mobile content just stacks */
   .spinSection,
@@ -252,6 +258,13 @@
   justify-content: space-between;
   margin-bottom: 24px;
   gap: 16px;
+}
+
+/* Button group in the pick header */
+.pickHeaderActions {
+  display: flex;
+  gap: 8px;
+  flex-shrink: 0;
 }
 
 .pickHeaderSub {
@@ -507,4 +520,31 @@
 .simulatingSub {
   font-size: 15px;
   color: var(--text2);
+}
+
+/* ── Mobile pick header ──────────────────────────────────────
+   On narrow screens the team name + two buttons can't share one row.
+   Stack them vertically and let buttons span the full width.     */
+@media (max-width: 540px) {
+  .pickHeader {
+    flex-direction: column;
+    gap: 10px;
+    margin-bottom: 16px;
+  }
+  .pickHeaderTeam {
+    font-size: 20px;
+  }
+  .teamBadge {
+    font-size: 17px;
+    padding: 3px 10px 3px 8px;
+  }
+  .pickHeaderActions {
+    width: 100%;
+  }
+  .pickHeaderActions .rerollBtn {
+    flex: 1;
+    text-align: center;
+    font-size: 12px;
+    padding: 8px 6px;
+  }
 }

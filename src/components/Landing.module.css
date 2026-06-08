@@ -6,13 +6,12 @@
   justify-content: center;
   padding: 32px 20px;
   position: relative;
-  overflow: hidden;
-  background: #000; /* fallback while video loads */
+  /* background and overflow-hidden removed — video now lives in App.jsx as position:fixed */
 }
 
-/* ── YouTube video background ── */
+/* ── YouTube video background (rendered in App.jsx as position:fixed) ── */
 .videoBg {
-  position: absolute;
+  position: fixed;
   inset: 0;
   z-index: 0;
   pointer-events: none;
@@ -34,6 +33,14 @@
   transform: translate(-50%, -50%);
   border: none;
   filter: brightness(0.65) saturate(1.1);
+  /* Start invisible — hides the YouTube loading/buffering overlay (centre play button).
+     Fades in after 1 s, by which time autoplay has started and the YT UI is gone. */
+  opacity: 0;
+  animation: videoReveal 0.6s 1s forwards;
+}
+
+@keyframes videoReveal {
+  to { opacity: 1; }
 }
 
 /* Multi-layer overlay: dark vignette + bottom fade for footer legibility */
@@ -194,8 +201,20 @@
   display: flex;
   align-items: center;
   gap: 24px;
-  flex-wrap: wrap;
+  flex-wrap: nowrap;
   justify-content: center;
+}
+
+@media (max-width: 480px) {
+  .stats {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px 0;
+    width: 100%;
+    max-width: 280px;
+  }
+  .statDivider { display: none; }
+  .stat { align-items: center; }
 }
 
 .stat {

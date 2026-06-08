@@ -17,7 +17,7 @@ export function getSavedTeams() {
   }
 }
 
-export function saveTeam({ roster, slots, results, config }) {
+export function saveTeam({ roster, slots, results, config, playoffRun = null }) {
   const teams = getSavedTeams();
   const wins   = results?.wins   ?? 0;
   const losses = results?.losses ?? 0;
@@ -33,10 +33,12 @@ export function saveTeam({ roster, slots, results, config }) {
     narrative:    getSeasonNarrative(wins, losses, ties),
     mode:         config?.mode ?? 'casual',
     madePlayoffs: results?.playoffs?.madePlayoffs ?? false,
+    wonSuperBowl: results?.playoffs?.wonSuperBowl ?? false,
     roster,
     slots,
     results,
     config,
+    playoffRun,   // interactive playoff round results (null if saved from Results screen)
   };
 
   const updated = [entry, ...teams].slice(0, MAX_SAVED);

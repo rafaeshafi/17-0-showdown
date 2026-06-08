@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { getTotalPlays, getPlaysHistory } from '../utils/analytics.js';
+import { getTotalPlays, getPlaysHistory, getTodayPlays } from '../utils/analytics.js';
 import styles from './Stats.module.css';
 
 const CONFIGURED = !!(
@@ -33,6 +33,7 @@ function MiniBar({ data }) {
 export default function Stats({ onBack, liveCount = null }) {
   const [totalPlays, setTotalPlays] = useState(null);
   const [history,    setHistory]    = useState([]);
+  const [todayCount, setTodayCount] = useState(null);
   const [loading,    setLoading]    = useState(true);
 
   useEffect(() => {
@@ -41,13 +42,19 @@ export default function Stats({ onBack, liveCount = null }) {
     let cancelled = false;
 
     async function load() {
-      const [total, hist] = await Promise.all([
+      const [total, hist, today] = await Promise.all([
         getTotalPlays(),
         getPlaysHistory(30),
+        getTodayPlays(),
       ]);
       if (!cancelled) {
+        // Patch today's bar with the accurate aggregate count (avoids server max_rows cap)
+        if (hist.length > 0 && today !== null) {
+          hist[hist.length - 1] = { ...hist[hist.length - 1], count: today };
+        }
         setTotalPlays(total);
         setHistory(hist);
+        setTodayCount(today ?? 0);
         setLoading(false);
       }
     }
@@ -55,10 +62,6 @@ export default function Stats({ onBack, liveCount = null }) {
 
     return () => { cancelled = true; };
   }, []);
-
-  const todayCount = history.length
-    ? (history[history.length - 1]?.count ?? 0)
-    : 0;
 
   return (
     <div className={styles.page}>
@@ -121,7 +124,7 @@ VITE_SUPABASE_ANON_KEY=your-anon-key`}</pre>
                 </div>
                 <div className={styles.bigStat}>
                   <div className={styles.bigStatLabel}>📅 Today</div>
-                  <div className={styles.bigStatValue}>{todayCount}</div>
+                  <div className={styles.bigStatValue}>{todayCount === null ? '—' : todayCount.toLocaleString()}</div>
                   <div className={styles.bigStatSub}>runs today</div>
                 </div>
               </div>
