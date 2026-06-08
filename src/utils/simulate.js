@@ -399,6 +399,13 @@ export function simulatePlayoffGame(units, chem, roundKey, gameSeed) {
   const opp    = pool[oppIdx];
   const g      = simulateGame(units, { ...opp, home: false }, chem, gameSeed);
 
+  // Resolve OT first so `result` is final before box-score calculations
+  let { teamScore, oppScore, result } = g;
+  if (result === 'T') {
+    if (seeded(gameSeed + 99991) > 0.5) { teamScore += 3; result = 'W'; }
+    else                                  { oppScore  += 3; result = 'L'; }
+  }
+
   // Box score stats — use tds/oppTds from the game engine so they match the score
   const r = (n) => seeded(gameSeed + n * 173 + 5000);
   const tds     = g.tds;
@@ -416,13 +423,6 @@ export function simulatePlayoffGame(units, chem, roundKey, gameSeed) {
     ? Math.max(0, Math.round(r(5) * 2.5))
     : Math.max(0, Math.round(r(5) * 1.0));
   const oppSacks   = roundToHalf(Math.max(0, r(6) * 4));
-
-  // No ties in playoffs — simulate OT field goal if needed
-  let { teamScore, oppScore, result } = g;
-  if (result === 'T') {
-    if (seeded(gameSeed + 99991) > 0.5) { teamScore += 3; result = 'W'; }
-    else                                  { oppScore  += 3; result = 'L'; }
-  }
 
   return {
     opponent: opp.name,

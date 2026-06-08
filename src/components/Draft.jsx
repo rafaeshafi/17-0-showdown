@@ -323,7 +323,7 @@ export default function Draft({ config, slots, roster, setRoster, rerollsLeft, s
             ) : (
               <div className={styles.playerList}>
                 {[...squadPlayers]
-                  .sort((a, b) => b.overall - a.overall)
+                  .sort(showRatings ? (a, b) => b.overall - a.overall : () => Math.random() - 0.5)
                   .map((player, i) => {
                     const stats = getPlayerStats(player);
                     return (
@@ -333,7 +333,7 @@ export default function Draft({ config, slots, roster, setRoster, rerollsLeft, s
                         onClick={() => handlePickPlayer(player)}
                         style={{ animationDelay: `${i * 0.045}s` }}
                       >
-                        <div className={styles.playerOvr} style={{ background: ovrColor(player.overall) }}>
+                        <div className={styles.playerOvr} style={{ background: showRatings ? ovrColor(player.overall) : '#4b5563' }}>
                           {showRatings ? player.overall : '?'}
                         </div>
                         <div className={styles.playerInfo}>

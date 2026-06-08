@@ -8,6 +8,27 @@
   .layout {
     grid-template-columns: 1fr;
   }
+  /* On mobile: show the action area (player list / spin) first,
+     roster sidebar below. Also remove sticky so it scrolls normally. */
+  .sidebar {
+    order: 2;
+    position: static;
+    max-height: none;
+    border-right: none;
+    border-top: 1px solid var(--border);
+  }
+  .main {
+    order: 1;
+    min-height: unset;
+  }
+  /* Remove the 60vh tall-centred layout — on mobile content just stacks */
+  .spinSection,
+  .assignSection,
+  .simulatingOverlay {
+    min-height: unset;
+    padding: 40px 0 32px;
+    justify-content: flex-start;
+  }
 }
 
 /* ── Sidebar ─────────────────────────────────────────────── */

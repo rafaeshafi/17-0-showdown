@@ -4,7 +4,10 @@ import Setup from './components/Setup.jsx';
 import Draft from './components/Draft.jsx';
 import Results from './components/Results.jsx';
 import Playoffs from './components/Playoffs.jsx';
+import SavedTeams from './components/SavedTeams.jsx';
+import Stats from './components/Stats.jsx';
 import { getSlotsForMode } from './data/schemes.js';
+import { trackPlay } from './utils/analytics.js';
 
 function emptyRoster(slots) {
   return Object.fromEntries(slots.map(s => [s.id, null]));
@@ -26,6 +29,7 @@ export default function App() {
     setRerollsLeft(1);
     setResults(null);
     setScreen('draft');
+    trackPlay(); // fire-and-forget analytics
   }
 
   function finishDraft(finalRoster, seasonResults) {
@@ -43,7 +47,13 @@ export default function App() {
 
   return (
     <div style={{ minHeight: '100vh', background: 'var(--bg)' }}>
-      {screen === 'landing' && <Landing onStart={() => setScreen('setup')} />}
+      {screen === 'landing' && (
+        <Landing
+          onStart={() => setScreen('setup')}
+          onSavedTeams={() => setScreen('saved-teams')}
+          onStats={() => setScreen('stats')}
+        />
+      )}
       {screen === 'setup'   && <Setup onBack={() => setScreen('landing')} onStart={startGame} />}
       {screen === 'draft'   && (
         <Draft
@@ -57,11 +67,20 @@ export default function App() {
         />
       )}
       {screen === 'results' && (
-        <Results results={results} roster={roster} slots={slots} config={config} onRestart={restart} onGoToPlayoffs={goToPlayoffs} />
+        <Results
+          results={results}
+          roster={roster}
+          slots={slots}
+          config={config}
+          onRestart={restart}
+          onGoToPlayoffs={goToPlayoffs}
+        />
       )}
       {screen === 'playoffs' && results && (
         <Playoffs results={results} roster={roster} slots={slots} onRestart={restart} />
       )}
+      {screen === 'saved-teams' && <SavedTeams onBack={() => setScreen('landing')} />}
+      {screen === 'stats'       && <Stats onBack={() => setScreen('landing')} />}
     </div>
   );
 }

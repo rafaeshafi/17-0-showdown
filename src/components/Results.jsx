@@ -2,6 +2,7 @@ import { useRef, useState } from 'react';
 import { toPng } from 'html-to-image';
 import { calculateTeamOverall, getSeasonNarrative, generatePlayerStats } from '../utils/simulate.js';
 import { teamLogoUrl } from '../utils/logos.js';
+import { saveTeam } from '../utils/savedTeams.js';
 import styles from './Results.module.css';
 
 // ── Formation layout ──────────────────────────────────────────────────────────
@@ -285,7 +286,13 @@ export default function Results({ results, roster, slots, config, onRestart, onG
           totalPassYds, totalRushYds, chemistry, chemNotes, units } = results;
 
   const cardRef      = useRef(null);
-  const [saving, setSaving] = useState(false);
+  const [saving, setSaving]     = useState(false);
+  const [teamSaved, setTeamSaved] = useState(false);
+
+  function handleSaveTeam() {
+    saveTeam({ roster, slots, results, config });
+    setTeamSaved(true);
+  }
 
   async function handleScreenshot() {
     if (!cardRef.current || saving) return;
@@ -510,6 +517,13 @@ export default function Results({ results, roster, slots, config, onRestart, onG
 
         {/* ── Actions ── */}
         <div className={styles.actions}>
+          <button
+            className={`${styles.saveTeamBtn} ${teamSaved ? styles.saveTeamBtnSaved : ''}`}
+            onClick={handleSaveTeam}
+            disabled={teamSaved}
+          >
+            {teamSaved ? '✅ Team Saved' : '💾 Save Team'}
+          </button>
           <button className={styles.restartBtn} onClick={onRestart}>🔄 Try Again</button>
           <p className={styles.shareHint}>Can you go 17&#8209;0?</p>
         </div>

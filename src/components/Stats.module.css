@@ -1,0 +1,193 @@
+.page {
+  min-height: 100vh;
+  background: var(--bg);
+  color: var(--text);
+  padding: 0 0 80px;
+}
+
+.header {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 20px 24px 16px;
+  border-bottom: 1px solid var(--border, rgba(255,255,255,0.08));
+}
+
+.back {
+  background: none;
+  border: none;
+  color: var(--text3, #94a3b8);
+  font-size: 14px;
+  cursor: pointer;
+  padding: 6px 10px;
+  border-radius: 6px;
+  transition: background 0.15s;
+}
+.back:hover { background: rgba(255,255,255,0.06); }
+
+.heading {
+  font-size: 22px;
+  font-weight: 800;
+  margin: 0;
+  letter-spacing: -0.5px;
+}
+
+/* ── Content ── */
+.content {
+  max-width: 720px;
+  margin: 0 auto;
+  padding: 32px 24px 0;
+}
+
+.loading {
+  text-align: center;
+  padding: 80px;
+  color: var(--text3, #94a3b8);
+  font-size: 15px;
+}
+
+/* ── Big stats row ── */
+.bigStats {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 12px;
+  margin-bottom: 32px;
+}
+
+.bigStat {
+  background: var(--card, rgba(255,255,255,0.04));
+  border: 1px solid var(--border, rgba(255,255,255,0.08));
+  border-radius: 14px;
+  padding: 20px 16px;
+  text-align: center;
+}
+
+.bigStatLabel {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--text3, #94a3b8);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  margin-bottom: 8px;
+}
+
+.bigStatValue {
+  font-size: 40px;
+  font-weight: 900;
+  letter-spacing: -2px;
+  line-height: 1;
+  margin-bottom: 6px;
+}
+
+.bigStatSub {
+  font-size: 12px;
+  color: var(--text3, #94a3b8);
+}
+
+/* ── Chart ── */
+.chartSection {
+  background: var(--card, rgba(255,255,255,0.04));
+  border: 1px solid var(--border, rgba(255,255,255,0.08));
+  border-radius: 14px;
+  padding: 20px;
+}
+
+.chartTitle {
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--text3, #94a3b8);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  margin: 0 0 20px;
+}
+
+.chart {
+  display: flex;
+  align-items: flex-end;
+  gap: 4px;
+  height: 100px;
+}
+
+.barCol {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+  height: 100%;
+  position: relative;
+  gap: 3px;
+}
+
+.barCount {
+  font-size: 9px;
+  color: var(--text3, #94a3b8);
+  min-height: 12px;
+}
+
+.bar {
+  width: 100%;
+  background: #ef4444;
+  border-radius: 3px 3px 0 0;
+  min-height: 4px;
+  transition: height 0.3s ease;
+}
+
+.barLabel {
+  font-size: 9px;
+  color: var(--text3, #94a3b8);
+  white-space: nowrap;
+  position: absolute;
+  bottom: -18px;
+}
+
+/* ── Setup notice ── */
+.setupNotice {
+  max-width: 620px;
+  margin: 40px auto;
+  padding: 0 24px;
+}
+
+.setupIcon { font-size: 40px; display: block; margin-bottom: 12px; }
+
+.setupTitle {
+  font-size: 20px;
+  font-weight: 800;
+  margin: 0 0 10px;
+}
+
+.setupBody {
+  font-size: 14px;
+  color: var(--text3, #94a3b8);
+  margin: 0 0 24px;
+  line-height: 1.6;
+}
+
+.setupSteps {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  font-size: 14px;
+  line-height: 1.6;
+}
+
+.setupSteps p { margin: 0; }
+
+.setupSteps a { color: #ef4444; }
+
+.sql {
+  background: rgba(0,0,0,0.3);
+  border: 1px solid rgba(255,255,255,0.08);
+  border-radius: 8px;
+  padding: 12px 14px;
+  font-size: 12px;
+  overflow-x: auto;
+  white-space: pre;
+  color: #86efac;
+  margin: 0;
+}
+
+@media (max-width: 520px) {
+  .bigStats { grid-template-columns: 1fr; }
+  .bigStatValue { font-size: 32px; }
+}

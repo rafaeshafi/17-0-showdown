@@ -2,7 +2,7 @@ import styles from './Landing.module.css';
 
 const YT_ID = 'LGIiTQpdzCU';
 
-export default function Landing({ onStart }) {
+export default function Landing({ onStart, onSavedTeams, onStats }) {
   return (
     <div className={styles.page}>
 
@@ -48,6 +48,11 @@ export default function Landing({ onStart }) {
         <button className={styles.cta} onClick={onStart}>
           Start New Run &nbsp;→
         </button>
+
+        <div className={styles.navLinks}>
+          <button className={styles.navLink} onClick={onSavedTeams}>🗂️ My Teams</button>
+          <button className={styles.navLink} onClick={onStats}>📊 Live Stats</button>
+        </div>
 
         <div className={styles.stats}>
           <div className={styles.stat}>

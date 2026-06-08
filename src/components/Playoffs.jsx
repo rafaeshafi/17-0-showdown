@@ -3,6 +3,7 @@ import { toPng } from 'html-to-image';
 import { getPlayoffOpponent, simulatePlayoffGame } from '../utils/simulate.js';
 import { teamLogoUrl } from '../utils/logos.js';
 import { ShareCard } from './Results.jsx';
+import { saveTeam } from '../utils/savedTeams.js';
 import styles from './Playoffs.module.css';
 
 // ── Layout constants ───────────────────────────────────────────────────────────
@@ -255,8 +256,14 @@ export default function Playoffs({ results, roster, slots, onRestart }) {
   const [lastGame, setLastGame]         = useState(null);
   const [endPhase, setEndPhase]         = useState(null); // 'eliminated' | 'champion'
   const [saving, setSaving]             = useState(false);
+  const [teamSaved, setTeamSaved]       = useState(false);
   const boxRef  = useRef(null);
   const cardRef = useRef(null);
+
+  function handleSaveTeam() {
+    saveTeam({ roster, slots, results });
+    setTeamSaved(true);
+  }
 
   async function handleScreenshot() {
     if (!cardRef.current || saving) return;
@@ -517,7 +524,16 @@ export default function Playoffs({ results, roster, slots, onRestart }) {
               Eliminated in the <strong>{lastGame?.roundLabel}</strong>.
               Better luck next season.
             </p>
-            <button className={styles.restartBtn} onClick={onRestart}>🔄 Try Again</button>
+            <div className={styles.endActions}>
+              <button
+                className={`${styles.saveTeamBtn} ${teamSaved ? styles.saveTeamBtnSaved : ''}`}
+                onClick={handleSaveTeam}
+                disabled={teamSaved}
+              >
+                {teamSaved ? '✅ Team Saved' : '💾 Save Team'}
+              </button>
+              <button className={styles.restartBtn} onClick={onRestart}>🔄 Try Again</button>
+            </div>
           </div>
         )}
 
@@ -527,7 +543,16 @@ export default function Playoffs({ results, roster, slots, onRestart }) {
             <span className={styles.champEmoji}>🏆</span>
             <h2 className={styles.champTitle}>SUPER BOWL CHAMPIONS</h2>
             <p className={styles.champSub}>A dynasty for the ages.</p>
-            <button className={styles.restartBtn} onClick={onRestart}>🔄 Play Again</button>
+            <div className={styles.endActions}>
+              <button
+                className={`${styles.saveTeamBtn} ${teamSaved ? styles.saveTeamBtnSaved : ''}`}
+                onClick={handleSaveTeam}
+                disabled={teamSaved}
+              >
+                {teamSaved ? '✅ Team Saved' : '💾 Save Team'}
+              </button>
+              <button className={styles.restartBtn} onClick={onRestart}>🔄 Play Again</button>
+            </div>
           </div>
         )}
 

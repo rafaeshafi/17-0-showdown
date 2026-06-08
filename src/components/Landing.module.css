@@ -167,6 +167,28 @@
 .cta:hover { background: #ff2244; transform: translateY(-1px); }
 .cta:active { transform: translateY(0); }
 
+.navLinks {
+  display: flex;
+  gap: 12px;
+  margin-top: 4px;
+}
+
+.navLink {
+  background: rgba(255,255,255,0.08);
+  border: 1px solid rgba(255,255,255,0.12);
+  color: rgba(255,255,255,0.75);
+  font-size: 13px;
+  font-weight: 600;
+  padding: 8px 18px;
+  border-radius: 100px;
+  cursor: pointer;
+  transition: background 0.15s, color 0.15s;
+}
+.navLink:hover {
+  background: rgba(255,255,255,0.14);
+  color: #fff;
+}
+
 .stats {
   display: flex;
   align-items: center;
