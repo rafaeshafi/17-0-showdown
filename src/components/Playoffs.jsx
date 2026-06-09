@@ -5,6 +5,8 @@ import LbEntry from './LbEntry.jsx';
 import { teamLogoUrl } from '../utils/logos.js';
 import { ShareCard } from './ShareCard.jsx';
 import { saveTeam } from '../utils/savedTeams.js';
+import { useAuth } from '../hooks/useAuth.jsx';
+import { saveTeamCloud } from '../utils/savedTeamsCloud.js';
 import styles from './Playoffs.module.css';
 
 // Maps config.eras → simulate.js eraMode string for leaderboard storage
@@ -271,8 +273,14 @@ export default function Playoffs({ results, roster, slots, config, onRestart }) 
   const boxRef  = useRef(null);
   const cardRef = useRef(null);
 
+  const { user } = useAuth();
+
   function handleSaveTeam() {
-    saveTeam({ roster, slots, results, playoffRun: roundResults });
+    if (user) {
+      saveTeamCloud(user.id, { roster, slots, results, playoffRun: roundResults });
+    } else {
+      saveTeam({ roster, slots, results, playoffRun: roundResults });
+    }
     setTeamSaved(true);
   }
 

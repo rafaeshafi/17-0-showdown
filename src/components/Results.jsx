@@ -3,6 +3,8 @@ import { toPng } from 'html-to-image';
 import { calculateTeamOverall, getSeasonNarrative, generatePlayerStats } from '../utils/simulate.js';
 import { teamLogoUrl } from '../utils/logos.js';
 import { saveTeam } from '../utils/savedTeams.js';
+import { useAuth } from '../hooks/useAuth.jsx';
+import { saveTeamCloud } from '../utils/savedTeamsCloud.js';
 import { ShareCard } from './ShareCard.jsx';
 import LbEntry from './LbEntry.jsx';
 import styles from './Results.module.css';
@@ -198,10 +200,15 @@ export default function Results({ results, roster, slots, config, onRestart, onG
   const [saving, setSaving]         = useState(false);
   const [teamSaved, setTeamSaved]   = useState(false);
 
+  const { user } = useAuth();
   const overall = calculateTeamOverall(roster);
 
   function handleSaveTeam() {
-    saveTeam({ roster, slots, results, config });
+    if (user) {
+      saveTeamCloud(user.id, { roster, slots, results, config });
+    } else {
+      saveTeam({ roster, slots, results, config });
+    }
     setTeamSaved(true);
   }
 

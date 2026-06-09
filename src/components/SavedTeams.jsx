@@ -1,5 +1,8 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { getSavedTeams, deleteSavedTeam } from '../utils/savedTeams.js';
+import { useAuth } from '../hooks/useAuth.jsx';
+import { getCloudSavedTeams, deleteTeamCloud } from '../utils/savedTeamsCloud.js';
+import { getSeasonNarrative } from '../utils/simulate.js';
 import styles from './SavedTeams.module.css';
 
 function formatDate(iso) {
@@ -55,6 +58,24 @@ function groupSlots(filledSlots) {
 
 // ── Playoff round helpers ─────────────────────────────────────────────────────
 const ROUND_ORDER = ['wildcard', 'divisional', 'confChamp', 'superBowl'];
+
+/**
+ * Normalises a cloud saved_teams row to match the local savedTeams shape
+ * that TeamCard and RosterModal expect.
+ */
+function normalizeCloudTeam(t) {
+  const wins   = t.wins   ?? 0;
+  const losses = t.losses ?? 0;
+  const ties   = t.ties   ?? 0;
+  return {
+    ...t,
+    savedAt:       t.saved_at ?? new Date().toISOString(),
+    madePlayoffs:  t.made_playoffs  ?? false,
+    wonSuperBowl:  t.won_super_bowl ?? false,
+    narrative:     getSeasonNarrative(wins, losses, ties),
+    playoffRun:    null,
+  };
+}
 
 function getPlayoffRounds(entry) {
   if (entry.playoffRun && Object.keys(entry.playoffRun).length > 0) {
@@ -206,9 +227,29 @@ function RosterModal({ entry, onClose }) {
 
 // ── Page ──────────────────────────────────────────────────────────────────────
 export default function SavedTeams({ onBack }) {
-  const [teams, setTeams]       = useState(() => getSavedTeams());
-  const [viewing, setViewing]   = useState(null);
+  const { user } = useAuth();
+
+  const [teams, setTeams]         = useState([]);
+  const [loading, setLoading]     = useState(true);
+  const [viewing, setViewing]     = useState(null);
   const [eraFilter, setEraFilter] = useState('all');
+
+  // Load teams from cloud (signed-in) or localStorage (guest)
+  useEffect(() => {
+    let cancelled = false;
+    async function load() {
+      setLoading(true);
+      if (user) {
+        const cloud = await getCloudSavedTeams(user.id);
+        if (!cancelled) setTeams(cloud.map(normalizeCloudTeam));
+      } else {
+        if (!cancelled) setTeams(getSavedTeams());
+      }
+      if (!cancelled) setLoading(false);
+    }
+    load();
+    return () => { cancelled = true; };
+  }, [user]);
 
   // Build the filter pill list from only the eras that actually appear in saved teams
   const presentEraKeys = [...new Set(teams.map(t => getEraKey(t.config)))];
@@ -218,9 +259,28 @@ export default function SavedTeams({ onBack }) {
     ? teams
     : teams.filter(t => getEraKey(t.config) === eraFilter);
 
-  function handleDelete(id) {
-    deleteSavedTeam(id);
-    setTeams(getSavedTeams());
+  async function handleDelete(id) {
+    if (user) {
+      await deleteTeamCloud(user.id, id);
+      setTeams(prev => prev.filter(t => t.id !== id));
+    } else {
+      deleteSavedTeam(id);
+      setTeams(getSavedTeams());
+    }
+  }
+
+  if (loading) {
+    return (
+      <div className={styles.page}>
+        <header className={styles.header}>
+          <button className={styles.back} onClick={onBack}>← Back</button>
+          <h1 className={styles.heading}>My Teams</h1>
+        </header>
+        <div className={styles.empty}>
+          <p>Loading…</p>
+        </div>
+      </div>
+    );
   }
 
   return (
