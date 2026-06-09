@@ -1,5 +1,6 @@
 import { createContext, useContext, useEffect, useState } from 'react';
 import { supabase } from '../utils/supabase.js';
+import { migrateLocalTeams } from '../utils/authMigration.js';
 
 const AuthContext = createContext(null);
 
@@ -72,6 +73,7 @@ export function AuthProvider({ children }) {
         await supabase.auth.signOut();
         return { error: { message: 'Account created but profile setup failed. Please try again.' } };
       }
+      migrateLocalTeams(data.user.id);  // silent fire-and-forget
     }
 
     return {};
