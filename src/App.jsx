@@ -1,4 +1,4 @@
-import { useState, useEffect, useRef } from 'react';
+import { useState, useEffect, useRef, Component } from 'react';
 import Landing from './components/Landing.jsx';
 import Setup from './components/Setup.jsx';
 import Draft from './components/Draft.jsx';
@@ -13,6 +13,26 @@ import landingStyles from './components/Landing.module.css';
 import { AuthProvider } from './hooks/useAuth.jsx';
 import AuthScreen from './components/AuthScreen.jsx';
 import Profile from './components/Profile.jsx';
+
+/** Catches JS errors anywhere in the tree — prevents the black-screen crash */
+class ErrorBoundary extends Component {
+  constructor(props) { super(props); this.state = { crashed: false }; }
+  static getDerivedStateFromError() { return { crashed: true }; }
+  render() {
+    if (this.state.crashed) {
+      return (
+        <div style={{ minHeight: '100vh', background: '#0d1117', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', color: '#f0f6fc', gap: 16 }}>
+          <div style={{ fontSize: 48 }}>🏈</div>
+          <div style={{ fontSize: 20, fontWeight: 900 }}>Something went wrong</div>
+          <button onClick={() => window.location.href = '/'} style={{ marginTop: 8, background: '#e31837', color: '#fff', border: 'none', borderRadius: 100, padding: '10px 24px', fontWeight: 700, cursor: 'pointer' }}>
+            Back to Home
+          </button>
+        </div>
+      );
+    }
+    return this.props.children;
+  }
+}
 
 const YT_ID = 'LGIiTQpdzCU';
 // Screens that keep the video background alive
@@ -83,6 +103,7 @@ export default function App() {
   }
 
   return (
+    <ErrorBoundary>
     <AuthProvider>
     <div style={{ minHeight: '100vh' }}>
       {/* ── Persistent video background — stays mounted across landing/stats/saved-teams/leaderboard ── */}
@@ -161,5 +182,6 @@ export default function App() {
       )}
     </div>
     </AuthProvider>
+    </ErrorBoundary>
   );
 }

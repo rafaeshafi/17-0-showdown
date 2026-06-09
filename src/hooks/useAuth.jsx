@@ -16,12 +16,17 @@ export function AuthProvider({ children }) {
   useEffect(() => {
     if (!supabase) { setLoading(false); return; }
 
-    // Restore existing session on mount
-    supabase.auth.getSession().then(({ data: { session } }) => {
-      setUser(session?.user ?? null);
-      if (session?.user) fetchProfile(session.user.id);
-      else setLoading(false);
-    });
+    // Restore existing session on mount (incl. email-confirmation redirects with ?code= or #access_token=)
+    supabase.auth.getSession()
+      .then(({ data: { session } }) => {
+        setUser(session?.user ?? null);
+        if (session?.user) fetchProfile(session.user.id);
+        else setLoading(false);
+      })
+      .catch((err) => {
+        console.error('[useAuth] getSession failed:', err.message);
+        setLoading(false); // unblock the UI regardless
+      });
 
     // Keep auth state in sync with Supabase session events
     const { data: { subscription } } = supabase.auth.onAuthStateChange((event, session) => {

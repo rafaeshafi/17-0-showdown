@@ -9,7 +9,7 @@ export default function Landing({ onStart, onSavedTeams, onStats, onLeaderboard,
       {/* ── Top-right profile chip ── */}
       {user ? (
         <button className={styles.profileChip} onClick={() => onProfile?.(profile?.username)}>
-          <span className={styles.profileAvatar}>{getAvatar(profile?.avatar_id)}</span>
+          <span className={styles.profileAvatar}>{getAvatar(profile?.avatar_id).emoji}</span>
           <span className={styles.profileName}>{profile?.username ?? '…'}</span>
         </button>
       ) : (
