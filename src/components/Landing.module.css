@@ -159,6 +159,15 @@
   border-color: rgba(255,255,255,0.30);
 }
 
+.ctaRow {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 56px;
+  flex-wrap: wrap;
+  justify-content: center;
+}
+
 .cta {
   background: #e31837;
   color: #fff;
@@ -168,11 +177,31 @@
   border-radius: 100px;
   letter-spacing: 0.01em;
   transition: background 0.15s, transform 0.1s;
-  margin-bottom: 56px;
 }
 
 .cta:hover { background: #ff2244; transform: translateY(-1px); }
 .cta:active { transform: translateY(0); }
+
+.dailyBtn {
+  background: rgba(250, 204, 21, 0.12);
+  border: 1px solid rgba(250, 204, 21, 0.35);
+  color: #fbbf24;
+  font-size: 15px;
+  font-weight: 700;
+  padding: 15px 28px;
+  border-radius: 100px;
+  cursor: pointer;
+  transition: background 0.15s, border-color 0.15s, transform 0.1s;
+  white-space: nowrap;
+}
+
+.dailyBtn:hover {
+  background: rgba(250, 204, 21, 0.20);
+  border-color: rgba(250, 204, 21, 0.55);
+  transform: translateY(-1px);
+}
+
+.dailyBtn:active { transform: translateY(0); }
 
 .navLinks {
   display: flex;

@@ -4,7 +4,7 @@ import { useAuth } from '../hooks/useAuth.jsx';
 import { getAvatar } from '../data/avatars.js';
 import FeedbackModal from './FeedbackModal.jsx';
 
-export default function Landing({ onStart, onSavedTeams, onStats, onLeaderboard, onProfile, onSignIn }) {
+export default function Landing({ onStart, onSavedTeams, onStats, onLeaderboard, onProfile, onSignIn, onDailyChallenge }) {
   const { user, profile } = useAuth();
   const [feedbackOpen, setFeedbackOpen] = useState(false);
   return (
@@ -23,7 +23,7 @@ export default function Landing({ onStart, onSavedTeams, onStats, onLeaderboard,
       <div className={styles.center}>
         <div className={styles.badge}>
           <span className={styles.dot} />
-          NFL DRAFT GAME · 2010 — PRESENT
+          NFL DRAFT GAME · 1970s — PRESENT
         </div>
 
         <h1 className={styles.logo}>
@@ -42,12 +42,22 @@ export default function Landing({ onStart, onSavedTeams, onStats, onLeaderboard,
         </p>
 
         <div className={styles.eraRow}>
-          <span className={styles.eraPill}>2010 – 2025</span>
+          <span className={styles.eraPill}>1970s</span>
+          <span className={styles.eraPill}>1980s</span>
+          <span className={styles.eraPill}>1990s</span>
+          <span className={styles.eraPill}>2000s</span>
+          <span className={styles.eraPill}>2010s</span>
+          <span className={styles.eraPill}>2020s</span>
         </div>
 
-        <button className={styles.cta} onClick={onStart}>
-          Start New Run &nbsp;→
-        </button>
+        <div className={styles.ctaRow}>
+          <button className={styles.cta} onClick={onStart}>
+            Start New Run &nbsp;→
+          </button>
+          <button className={styles.dailyBtn} onClick={onDailyChallenge}>
+            ⚡ Daily Champs
+          </button>
+        </div>
 
         <div className={styles.navLinks}>
           <button className={styles.navLink} onClick={onSavedTeams}>🗂️ My Teams</button>

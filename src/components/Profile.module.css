@@ -162,6 +162,43 @@
 
 .settingsLink:hover { text-decoration: underline; }
 
+.champsCard {
+  display: flex;
+  align-items: center;
+  background: linear-gradient(135deg, rgba(251,191,36,0.08) 0%, rgba(34,197,94,0.06) 100%);
+  border: 1px solid rgba(251,191,36,0.20);
+  border-radius: 10px;
+  padding: 14px 16px;
+  gap: 0;
+}
+
+.champsItem {
+  flex: 1;
+  text-align: center;
+}
+
+.champsDivider {
+  width: 1px;
+  height: 36px;
+  background: rgba(255,255,255,0.10);
+  flex-shrink: 0;
+}
+
+.champsValue {
+  font-size: 22px;
+  font-weight: 900;
+  line-height: 1;
+}
+
+.champsLabel {
+  font-size: 10px;
+  font-weight: 700;
+  color: #8b949e;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  margin-top: 4px;
+}
+
 .loading {
   text-align: center;
   padding: 60px 16px;

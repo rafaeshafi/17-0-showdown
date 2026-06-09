@@ -17,7 +17,13 @@ const POS_BG = {
   S: '#9d174d', K: '#374151', EDGE: '#7c2d12',
 };
 
-export function ShareCard({ cardRef, roster, slots, results, eraMode }) {
+function formatChallengeDate(dateKey) {
+  const [y, m, d] = dateKey.split('-').map(Number);
+  const months = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+  return `${months[m - 1]} ${d}, ${y}`;
+}
+
+export function ShareCard({ cardRef, roster, slots, results, eraMode, challengeDate }) {
   const { wins, losses, ties, pf, pa } = results;
   const overall   = calculateTeamOverall(roster);
   const narrative = getSeasonNarrative(wins, losses, ties);
@@ -61,7 +67,9 @@ export function ShareCard({ cardRef, roster, slots, results, eraMode }) {
             <span>17</span><span style={{ color: c.red, margin:'0 2px' }}>—</span><span>0</span>
           </div>
           <div style={{ fontSize:10, fontWeight:700, letterSpacing:'0.10em', color: c.text3, marginTop:3 }}>
-            NFL DRAFT SIMULATOR · {ERA_LABEL[eraMode] ?? '2010 – PRESENT'}
+            {challengeDate
+              ? `⚡ DAILY CHAMPS CHALLENGE · ${formatChallengeDate(challengeDate)}`
+              : `NFL DRAFT SIMULATOR · ${ERA_LABEL[eraMode] ?? '2010 – PRESENT'}`}
           </div>
         </div>
         <div style={{ textAlign:'right' }}>

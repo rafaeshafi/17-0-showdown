@@ -548,3 +548,92 @@
     padding: 8px 6px;
   }
 }
+
+/* ── Daily Challenge panel ── */
+.challengePanel {
+  margin-top: 8px;
+  background: rgba(227, 24, 55, 0.06);
+  border: 1px solid rgba(227, 24, 55, 0.20);
+  border-radius: 10px;
+  padding: 10px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.challengePanelTitle {
+  font-size: 9px;
+  font-weight: 800;
+  letter-spacing: 0.12em;
+  color: rgba(255,255,255,0.35);
+  margin-bottom: 2px;
+}
+
+.challengeRule {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 10px;
+  color: rgba(255,255,255,0.55);
+  line-height: 1.3;
+  padding: 3px 0;
+  border-bottom: 1px solid rgba(255,255,255,0.05);
+}
+
+.challengeRule:last-of-type { border-bottom: none; }
+
+.challengeRuleMet { color: rgba(134,239,172,0.85); }
+
+.challengeRuleIcon { font-size: 10px; flex-shrink: 0; }
+
+.challengeRuleText { flex: 1; }
+
+.challengeRuleProgress {
+  font-size: 9px;
+  font-weight: 700;
+  color: rgba(255,255,255,0.35);
+  white-space: nowrap;
+}
+
+.challengeCost {
+  font-size: 10px;
+  color: rgba(255,255,255,0.40);
+  padding-top: 4px;
+}
+
+.challengeCost strong { color: #fbbf24; }
+
+/* ── Rules-blocked overlay ── */
+.blockedRules {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin: 8px 0;
+  max-width: 300px;
+  width: 100%;
+}
+
+.blockedRule {
+  background: rgba(239, 68, 68, 0.12);
+  border: 1px solid rgba(239, 68, 68, 0.30);
+  border-radius: 8px;
+  padding: 8px 14px;
+  font-size: 13px;
+  color: #fca5a5;
+  text-align: center;
+}
+
+.resetBtn {
+  margin-top: 12px;
+  background: rgba(255,255,255,0.10);
+  border: 1px solid rgba(255,255,255,0.20);
+  color: #fff;
+  font-size: 14px;
+  font-weight: 700;
+  padding: 10px 28px;
+  border-radius: 100px;
+  cursor: pointer;
+  transition: background 0.15s;
+}
+
+.resetBtn:hover { background: rgba(255,255,255,0.18); }

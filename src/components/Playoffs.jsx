@@ -255,7 +255,7 @@ function BoxScore({ game }) {
 }
 
 // ── Main component ─────────────────────────────────────────────────────────────
-export default function Playoffs({ results, roster, slots, config, onRestart }) {
+export default function Playoffs({ results, roster, slots, config, onRestart, onChampion, isChallenge = false, challengeDate }) {
   const { wins, losses, ties, units, chemistry: chem } = results;
   const overall  = calculateTeamOverall(roster);
   const mode     = config?.mode ?? 'casual';
@@ -291,7 +291,9 @@ export default function Playoffs({ results, roster, slots, config, onRestart }) 
     try {
       const dataUrl = await toPng(cardRef.current, { pixelRatio: 2, cacheBust: true });
       const a = document.createElement('a');
-      a.download = `17-0_squad_${wins}-${losses}.png`;
+      a.download = isChallenge && challengeDate
+        ? `17-0_challenge_${challengeDate}.png`
+        : `17-0_squad_${wins}-${losses}.png`;
       a.href = dataUrl;
       a.click();
     } catch (e) {
@@ -324,8 +326,12 @@ export default function Playoffs({ results, roster, slots, config, onRestart }) 
     const full = { ...g, roundLabel: currentRound.label, roundEmoji: currentRound.emoji };
     setRoundResults(prev => ({ ...prev, [currentRound.key]: full }));
     setLastGame(full);
-    if (g.result === 'L')                      setEndPhase('eliminated');
-    else if (currentRound.key === 'superBowl') setEndPhase('champion');
+    if (g.result === 'L') {
+      setEndPhase('eliminated');
+    } else if (currentRound.key === 'superBowl') {
+      setEndPhase('champion');
+      onChampion?.(user); // pass user — Playoffs already has useAuth
+    }
     setTimeout(() => boxRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 80);
   }
 
@@ -546,17 +552,21 @@ export default function Playoffs({ results, roster, slots, config, onRestart }) 
               Eliminated in the <strong>{lastGame?.roundLabel}</strong>.
               Better luck next season.
             </p>
-            <LbEntry wins={wins} losses={losses} ties={ties} ovr={overall}
-              mode={mode} eraMode={eraSimMode(config?.eras)}
-              madePlayoffs={true} wonSuperBowl={false} />
+            {!isChallenge && (
+              <LbEntry wins={wins} losses={losses} ties={ties} ovr={overall}
+                mode={mode} eraMode={eraSimMode(config?.eras)}
+                madePlayoffs={true} wonSuperBowl={false} />
+            )}
             <div className={styles.endActions}>
-              <button
-                className={`${styles.saveTeamBtn} ${teamSaved ? styles.saveTeamBtnSaved : ''}`}
-                onClick={handleSaveTeam}
-                disabled={teamSaved}
-              >
-                {teamSaved ? '✅ Team Saved' : '💾 Save Team'}
-              </button>
+              {!isChallenge && (
+                <button
+                  className={`${styles.saveTeamBtn} ${teamSaved ? styles.saveTeamBtnSaved : ''}`}
+                  onClick={handleSaveTeam}
+                  disabled={teamSaved}
+                >
+                  {teamSaved ? '✅ Team Saved' : '💾 Save Team'}
+                </button>
+              )}
               <button className={styles.restartBtn} onClick={onRestart}>🔄 Try Again</button>
             </div>
           </div>
@@ -568,17 +578,21 @@ export default function Playoffs({ results, roster, slots, config, onRestart }) 
             <span className={styles.champEmoji}>🏆</span>
             <h2 className={styles.champTitle}>SUPER BOWL CHAMPIONS</h2>
             <p className={styles.champSub}>A dynasty for the ages.</p>
-            <LbEntry wins={wins} losses={losses} ties={ties} ovr={overall}
-              mode={mode} eraMode={eraSimMode(config?.eras)}
-              madePlayoffs={true} wonSuperBowl={true} />
+            {!isChallenge && (
+              <LbEntry wins={wins} losses={losses} ties={ties} ovr={overall}
+                mode={mode} eraMode={eraSimMode(config?.eras)}
+                madePlayoffs={true} wonSuperBowl={true} />
+            )}
             <div className={styles.endActions}>
-              <button
-                className={`${styles.saveTeamBtn} ${teamSaved ? styles.saveTeamBtnSaved : ''}`}
-                onClick={handleSaveTeam}
-                disabled={teamSaved}
-              >
-                {teamSaved ? '✅ Team Saved' : '💾 Save Team'}
-              </button>
+              {!isChallenge && (
+                <button
+                  className={`${styles.saveTeamBtn} ${teamSaved ? styles.saveTeamBtnSaved : ''}`}
+                  onClick={handleSaveTeam}
+                  disabled={teamSaved}
+                >
+                  {teamSaved ? '✅ Team Saved' : '💾 Save Team'}
+                </button>
+              )}
               <button className={styles.restartBtn} onClick={onRestart}>🔄 Play Again</button>
             </div>
           </div>
@@ -590,7 +604,7 @@ export default function Playoffs({ results, roster, slots, config, onRestart }) 
             <h2 className={styles.squadCardTitle}>Squad Card</h2>
             <p className={styles.squadCardHint}>Download a card of your squad and result to share.</p>
             <div className={styles.squadCardWrap}>
-              <ShareCard cardRef={cardRef} roster={roster} slots={slots} results={results} eraMode={eraSimMode(config?.eras)} />
+              <ShareCard cardRef={cardRef} roster={roster} slots={slots} results={results} eraMode={eraSimMode(config?.eras)} challengeDate={challengeDate} />
             </div>
             <button
               className={`${styles.squadCardBtn} ${saving ? styles.squadCardBtnSaving : ''}`}

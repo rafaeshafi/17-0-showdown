@@ -1,0 +1,259 @@
+import { useState, useMemo } from 'react';
+import { validateRules, allRulesMet } from '../utils/dailyChallenge.js';
+import { getPlayersForSlot } from '../utils/playerPool.js';
+import { simulateSeason } from '../utils/simulate.js';
+import styles from './SBCBuilder.module.css';
+
+const ERAS = ['1970s', '1980s', '1990s', '2000s', '2010s', '2020s'];
+
+const ERA_SIM_MAP = {
+  '1970s': '1970s', '1980s': '1980s', '1990s': '1990s',
+  '2000s': '2000s', '2010s': '2010s-era', '2020s': '2020s-era',
+};
+
+const OVR_COLOR = {
+  99: '#d97706', 95: '#d97706', 94: '#16a34a', 90: '#16a34a',
+  85: '#2563eb', 80: '#7c3aed',
+};
+
+function ovrColor(ovr) {
+  if (ovr >= 95) return '#d97706';
+  if (ovr >= 90) return '#16a34a';
+  if (ovr >= 85) return '#2563eb';
+  if (ovr >= 80) return '#7c3aed';
+  return '#4b5563';
+}
+
+function filledCount(roster) {
+  return Object.values(roster).filter(Boolean).length;
+}
+
+function startSim(roster, onDone) {
+  // Pick eraMode from the most common era in the roster
+  const players = Object.values(roster).filter(Boolean);
+  const eraCounts = {};
+  for (const p of players) { eraCounts[p._era] = (eraCounts[p._era] || 0) + 1; }
+  const dominant = Object.entries(eraCounts).sort((a, b) => b[1] - a[1])[0]?.[0] ?? '2010s';
+  const eraMode = ERA_SIM_MAP[dominant] ?? 'modern';
+  const seed = Date.now();
+
+  let settled = false;
+  function settle(data) { if (!settled) { settled = true; onDone(data); } }
+
+  const fallback = setTimeout(() => {
+    try { settle(simulateSeason(roster, null, seed, eraMode)); } catch {}
+  }, 4000);
+
+  try {
+    const worker = new Worker(new URL('../utils/simulate.worker.js', import.meta.url), { type: 'module' });
+    worker.onmessage = ({ data }) => { clearTimeout(fallback); worker.terminate(); settle(data); };
+    worker.onerror  = () => { clearTimeout(fallback); worker.terminate();
+      try { settle(simulateSeason(roster, null, seed, eraMode)); } catch {} };
+    worker.postMessage({ roster, seed, eraMode });
+  } catch {
+    clearTimeout(fallback);
+    requestAnimationFrame(() => {
+      try { settle(simulateSeason(roster, null, seed, eraMode)); } catch {}
+    });
+  }
+}
+
+// ── Player picker sub-component ───────────────────────────────────────────────
+function PlayerPicker({ slot, onPick, onCancel }) {
+  const [query,     setQuery]     = useState('');
+  const [eraFilter, setEraFilter] = useState('all');
+
+  const pool = useMemo(() => getPlayersForSlot(slot), [slot.id]);
+
+  const filtered = useMemo(() => {
+    const q = query.trim().toLowerCase();
+    return pool.filter(p => {
+      if (eraFilter !== 'all' && p.era !== eraFilter) return false;
+      if (q && !p.name.toLowerCase().includes(q) && !p.team.toLowerCase().includes(q)) return false;
+      return true;
+    });
+  }, [pool, query, eraFilter]);
+
+  return (
+    <div className={styles.picker}>
+      <div className={styles.pickerHeader}>
+        <div className={styles.pickerTitle}>
+          Pick a <span className={`pos-chip pos-${slot.id.replace(/\d/g,'')}`}>{slot.label}</span>
+        </div>
+        <button className={styles.pickerClose} onClick={onCancel}>✕</button>
+      </div>
+
+      <div className={styles.pickerFilters}>
+        <input
+          className={styles.pickerSearch}
+          placeholder="Search player or team…"
+          value={query}
+          onChange={e => setQuery(e.target.value)}
+          autoFocus
+        />
+        <select
+          className={styles.pickerEraSelect}
+          value={eraFilter}
+          onChange={e => setEraFilter(e.target.value)}
+        >
+          <option value="all">All eras</option>
+          {ERAS.map(e => <option key={e} value={e}>{e}</option>)}
+        </select>
+      </div>
+
+      <div className={styles.pickerCount}>{filtered.length} players</div>
+
+      <div className={styles.pickerList}>
+        {filtered.slice(0, 120).map((p, i) => (
+          <button
+            key={`${p.name}-${p.era}-${i}`}
+            className={styles.pickerRow}
+            onClick={() => onPick(p)}
+            style={{ borderLeft: `3px solid ${p.color}` }}
+          >
+            <span
+              className={styles.pickerOvr}
+              style={{ background: ovrColor(p.overall) }}
+            >{p.overall}</span>
+            <span className={styles.pickerName}>{p.name}</span>
+            <span className={styles.pickerTeam}>{p.team}</span>
+            <span className={styles.pickerEra}>{p.era}</span>
+          </button>
+        ))}
+        {filtered.length > 120 && (
+          <p className={styles.pickerMore}>Refine search to see more…</p>
+        )}
+      </div>
+    </div>
+  );
+}
+
+// ── Main SBCBuilder component ─────────────────────────────────────────────────
+export default function SBCBuilder({ slots, challengeRules, onFinish, onReset }) {
+  const [roster,       setRoster]       = useState(() =>
+    Object.fromEntries(slots.map(s => [s.id, null]))
+  );
+  const [activeSlot,   setActiveSlot]   = useState(null); // slotId being filled
+  const [simulating,   setSimulating]   = useState(false);
+
+  const totalSlots  = slots.length;
+  const filled      = filledCount(roster);
+  const validated   = validateRules(roster, challengeRules);
+  const canSimulate = filled === totalSlots && allRulesMet(roster, challengeRules);
+
+  function handlePick(player) {
+    if (!activeSlot) return;
+    const enriched = {
+      ...player,
+      _era:    player.era,
+      _color:  player.color,
+      _accent: player.accent,
+      _year:   player.decade,
+      _team:   player.team,
+    };
+    const newRoster = { ...roster, [activeSlot]: enriched };
+    setRoster(newRoster);
+    setActiveSlot(null);
+  }
+
+  function handleSimulate() {
+    if (!canSimulate) return;
+    setSimulating(true);
+    startSim(roster, (results) => onFinish(roster, results));
+  }
+
+  function clearSlot(slotId, e) {
+    e.stopPropagation();
+    setRoster(r => ({ ...r, [slotId]: null }));
+  }
+
+  const currentSlot = activeSlot ? slots.find(s => s.id === activeSlot) : null;
+
+  return (
+    <div className={styles.layout}>
+      {/* ── Left: slot grid + requirements ── */}
+      <aside className={styles.sidebar}>
+        <div className={styles.sidebarHeader}>
+          <h1 className={styles.logo}>17<span>—</span>0</h1>
+          <div className={styles.progress}>{filled}/{totalSlots}</div>
+        </div>
+
+        {/* Slot grid */}
+        <div className={styles.slotGrid}>
+          {slots.map(slot => {
+            const player = roster[slot.id];
+            const isActive = activeSlot === slot.id;
+            return (
+              <button
+                key={slot.id}
+                className={`${styles.slotRow} ${player ? styles.slotFilled : ''} ${isActive ? styles.slotActive : ''}`}
+                style={player ? { borderLeft: `3px solid ${player._color}`, background: `${player._color}18` } : undefined}
+                onClick={() => setActiveSlot(slot.id)}
+              >
+                <span className={`pos-chip pos-${slot.posClass.replace('pos-','')}`}>{slot.label}</span>
+                {player ? (
+                  <>
+                    <span className={styles.slotName}>{player.name}</span>
+                    <span className={styles.slotEra}>{player._era}</span>
+                    <span className={styles.slotOvr} style={{ color: ovrColor(player.overall) }}>{player.overall}</span>
+                    <button className={styles.slotClear} onClick={(e) => clearSlot(slot.id, e)}>✕</button>
+                  </>
+                ) : (
+                  <span className={styles.slotEmpty}>+ Pick player</span>
+                )}
+              </button>
+            );
+          })}
+        </div>
+
+        {/* Requirements */}
+        <div className={styles.requirements}>
+          <div className={styles.reqTitle}>⚡ REQUIREMENTS</div>
+          {validated.map((rule, i) => (
+            <div key={i} className={`${styles.reqRow} ${rule.met ? styles.reqMet : ''}`}>
+              <span className={styles.reqIcon}>{rule.met ? '✅' : '❌'}</span>
+              <span className={styles.reqLabel}>{rule.label}</span>
+              {rule.progress && <span className={styles.reqProgress}>{rule.progress}</span>}
+            </div>
+          ))}
+        </div>
+
+        {/* Simulate */}
+        <button
+          className={`${styles.simBtn} ${canSimulate ? styles.simBtnReady : ''}`}
+          onClick={handleSimulate}
+          disabled={!canSimulate || simulating}
+        >
+          {simulating ? '🏈 Simulating…' : canSimulate ? '🏆 Simulate Season' : `Fill all slots & meet requirements`}
+        </button>
+
+        <button className={styles.resetBtn} onClick={onReset}>← Back to challenge</button>
+      </aside>
+
+      {/* ── Right: player picker or placeholder ── */}
+      <main className={styles.main}>
+        {simulating ? (
+          <div className={styles.simOverlay}>
+            <div className={styles.simEmoji}>🏈</div>
+            <p className={styles.simText}>Simulating Season…</p>
+            <p className={styles.simSub}>Running 17 games + playoffs</p>
+          </div>
+        ) : currentSlot ? (
+          <PlayerPicker
+            slot={currentSlot}
+            onPick={handlePick}
+            onCancel={() => setActiveSlot(null)}
+          />
+        ) : (
+          <div className={styles.placeholder}>
+            <div className={styles.placeholderEmoji}>👈</div>
+            <p className={styles.placeholderText}>Select a position slot to pick a player</p>
+            <p className={styles.placeholderSub}>
+              Browse all {totalSlots} positions. Meet every requirement. Win the Super Bowl.
+            </p>
+          </div>
+        )}
+      </main>
+    </div>
+  );
+}

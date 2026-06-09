@@ -1,4 +1,5 @@
 import { useState, useMemo } from 'react';
+import { validateRules, allRulesMet } from '../utils/dailyChallenge.js';
 import { NFL_SQUADS } from '../data/players.js';
 import { NFL_SQUADS_1970s } from '../data/players-1970s.js';
 import { NFL_SQUADS_1980s } from '../data/players-1980s.js';
@@ -164,7 +165,7 @@ function startSimulation(roster, seed, eraMode, onDone) {
 }
 
 // ── Component ─────────────────────────────────────────────────────────────────
-export default function Draft({ config, slots, roster, setRoster, rerollsLeft, setRerollsLeft, onFinish }) {
+export default function Draft({ config, slots, roster, setRoster, rerollsLeft, setRerollsLeft, onFinish, challengeRules, onReset }) {
   const isAllEras      = !config.eras || config.eras.includes('all') || config.eras.length === 0;
   // Multi-era: All Eras mode, or Modern mode which bundles both 2010s + 2020s individual squads.
   // Single-decade modes (e.g. ['1980s'] or ['2010s-era']) only have one era — no point swapping.
@@ -257,6 +258,7 @@ export default function Draft({ config, slots, roster, setRoster, rerollsLeft, s
       _accent: squad?.accent || '#aaaaaa',
       _year:   squad?.decade || '',
       _team:   squad?.team   || '',   // ← needed for logo lookup
+      _era:    squad?.era    ? String(squad.era).replace('-era', '') : '',
     };
     setSelectedPlayer(enriched);
     setEligibleSlots(valid);
@@ -274,6 +276,11 @@ export default function Draft({ config, slots, roster, setRoster, rerollsLeft, s
     setSquad(null);
 
     if (filledCount(newRoster) >= totalSlots) {
+      // Daily Challenge: block sim if requirements not met
+      if (challengeRules && !allRulesMet(newRoster, challengeRules)) {
+        setPhase('rules-blocked');
+        return;
+      }
       setSimulating(true);
       const seed = Date.now();
       const eraMode = erasToSimEra(config.eras);
@@ -373,6 +380,32 @@ export default function Draft({ config, slots, roster, setRoster, rerollsLeft, s
             );
           })}
         </div>
+
+        {/* ── Daily Challenge live rules panel ── */}
+        {challengeRules && (() => {
+          const validated = validateRules(roster, challengeRules);
+          return (
+            <div className={styles.challengePanel}>
+              <div className={styles.challengePanelTitle}>⚡ REQUIREMENTS</div>
+              {validated.map((rule, i) => (
+                <div key={i} className={`${styles.challengeRule} ${rule.met ? styles.challengeRuleMet : ''}`}>
+                  <span className={styles.challengeRuleIcon}>{rule.met ? '✅' : '❌'}</span>
+                  <span className={styles.challengeRuleText}>{rule.label}</span>
+                  {rule.progress && <span className={styles.challengeRuleProgress}>{rule.progress}</span>}
+                </div>
+              ))}
+              {(() => {
+                const budgetRule = challengeRules.find(r => r.type === 'BUDGET_CAP');
+                if (!budgetRule) return null;
+                return (
+                  <div className={styles.challengeCost}>
+                    🪙 Squad cost: <strong>{totalCost.toLocaleString()}</strong>
+                  </div>
+                );
+              })()}
+            </div>
+          );
+        })()}
 
         {rerollsLeft > 0 && (
           <div className={styles.rerollInfo}>Rerolls: <strong>{rerollsLeft}</strong></div>
@@ -500,6 +533,26 @@ export default function Draft({ config, slots, roster, setRoster, rerollsLeft, s
             <button className={styles.cancelBtn} onClick={cancelAssign}>← Back to squad</button>
           </div>
         )}
+
+        {phase === 'rules-blocked' && challengeRules && (() => {
+          const validated = validateRules(roster, challengeRules);
+          const failed = validated.filter(r => !r.met);
+          return (
+            <div className={styles.simulatingOverlay}>
+              <div className={styles.simulatingEmoji}>❌</div>
+              <p className={styles.simulatingText}>Requirements Not Met</p>
+              <p className={styles.simulatingSub}>Fix these before you can simulate:</p>
+              <div className={styles.blockedRules}>
+                {failed.map((r, i) => (
+                  <div key={i} className={styles.blockedRule}>{r.label}</div>
+                ))}
+              </div>
+              <button className={styles.resetBtn} onClick={onReset}>
+                ↺ Start Over
+              </button>
+            </div>
+          );
+        })()}
 
         {simulating && (
           <div className={styles.simulatingOverlay}>

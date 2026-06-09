@@ -1,0 +1,218 @@
+.screen {
+  position: relative;
+  z-index: 1;
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px 16px;
+  background: transparent;
+}
+
+.loadingText {
+  color: rgba(255,255,255,0.4);
+  font-size: 14px;
+}
+
+.card {
+  width: 100%;
+  max-width: 480px;
+  background: #161b26;
+  border: 1px solid rgba(255,255,255,0.09);
+  border-radius: 20px;
+  padding: 32px 28px 28px;
+  display: flex;
+  flex-direction: column;
+  gap: 22px;
+}
+
+/* ── Header ── */
+.header {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  text-align: center;
+}
+
+.badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: rgba(227, 24, 55, 0.15);
+  border: 1px solid rgba(227, 24, 55, 0.40);
+  color: #ff8899;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.12em;
+  padding: 5px 14px;
+  border-radius: 100px;
+}
+
+.date {
+  font-size: 13px;
+  color: rgba(255,255,255,0.40);
+  font-weight: 500;
+}
+
+/* ── Goal ── */
+.goal {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  background: rgba(255,255,255,0.04);
+  border: 1px solid rgba(255,255,255,0.08);
+  border-radius: 12px;
+  padding: 14px 16px;
+}
+
+.goalEmoji {
+  font-size: 28px;
+  flex-shrink: 0;
+}
+
+.goalTitle {
+  font-size: 16px;
+  font-weight: 900;
+  color: #f0f6fc;
+}
+
+.goalSub {
+  font-size: 12px;
+  color: rgba(255,255,255,0.50);
+  margin-top: 3px;
+  line-height: 1.4;
+}
+
+/* ── Rules ── */
+.rulesSection {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.rulesTitle {
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.10em;
+  color: rgba(255,255,255,0.35);
+}
+
+.rulesList {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.ruleRow {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  background: rgba(255,255,255,0.04);
+  border: 1px solid rgba(255,255,255,0.08);
+  border-radius: 10px;
+  padding: 10px 14px;
+}
+
+.ruleNum {
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: rgba(227, 24, 55, 0.20);
+  border: 1px solid rgba(227, 24, 55, 0.40);
+  color: #ff8899;
+  font-size: 11px;
+  font-weight: 800;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.ruleLabel {
+  font-size: 13px;
+  font-weight: 600;
+  color: rgba(255,255,255,0.85);
+}
+
+/* ── Reward ── */
+.reward {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  background: rgba(234, 179, 8, 0.08);
+  border: 1px solid rgba(234, 179, 8, 0.22);
+  border-radius: 10px;
+  padding: 11px 14px;
+  font-size: 13px;
+  color: rgba(255,255,255,0.70);
+}
+
+.rewardIcon { font-size: 20px; }
+
+.reward strong { color: #fbbf24; }
+
+/* ── CTA ── */
+.startBtn {
+  background: #e31837;
+  color: #fff;
+  border: none;
+  border-radius: 12px;
+  padding: 14px;
+  font-size: 16px;
+  font-weight: 900;
+  cursor: pointer;
+  width: 100%;
+  transition: background 0.15s;
+}
+
+.startBtn:hover { background: #ff2244; }
+
+.completedBanner {
+  background: rgba(34, 197, 94, 0.12);
+  border: 1px solid rgba(34, 197, 94, 0.30);
+  border-radius: 10px;
+  padding: 13px 16px;
+  font-size: 14px;
+  font-weight: 600;
+  color: #86efac;
+  text-align: center;
+}
+
+.signInNote {
+  font-size: 12px;
+  color: rgba(255,255,255,0.40);
+  text-align: center;
+  margin: -8px 0 0;
+}
+
+.signInLink {
+  background: none;
+  border: none;
+  color: #e31837;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+  padding: 0;
+}
+
+.backBtn {
+  background: none;
+  border: none;
+  color: rgba(255,255,255,0.40);
+  font-size: 13px;
+  cursor: pointer;
+  text-align: center;
+  padding: 0;
+  transition: color 0.15s;
+}
+
+.backBtn:hover { color: #fff; }
+
+/* ── Mobile ── */
+@media (max-width: 480px) {
+  .card {
+    padding: 24px 18px 22px;
+    border-radius: 16px;
+  }
+}

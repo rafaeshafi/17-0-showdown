@@ -28,11 +28,11 @@ function formatDate(iso) {
 export default function Profile({ username, onBack, onAuth }) {
   const { user, profile: ownProfile, signOut } = useAuth();
 
-  const [profileData,  setProfileData]  = useState(null);
-  const [savedTeams,   setSavedTeams]   = useState([]);
-  const [rankings,     setRankings]     = useState([]);
-  const [loading,      setLoading]      = useState(true);
-  const [showAll,      setShowAll]      = useState(false);
+  const [profileData, setProfileData] = useState(null);
+  const [savedTeams,  setSavedTeams]  = useState([]);
+  const [rankings,    setRankings]    = useState([]);
+  const [loading,     setLoading]     = useState(true);
+  const [showAll,     setShowAll]     = useState(false);
 
   // Determine if this is the signed-in user's own profile
   const isOwn = !username || (ownProfile && ownProfile.username === username);
@@ -168,6 +168,26 @@ export default function Profile({ username, onBack, onAuth }) {
         <div className={styles.statCell}>
           <div className={styles.statValue} style={{ color: '#22c55e' }}>{topOvr || '—'}</div>
           <div className={styles.statLabel}>Top OVR</div>
+        </div>
+      </div>
+
+      {/* Daily Champs */}
+      <div className={styles.section}>
+        <div className={styles.sectionLabel}>⚡ Daily Champs Challenge</div>
+        <div className={styles.champsCard}>
+          <div className={styles.champsItem}>
+            <div className={styles.champsValue} style={{ color: '#fbbf24' }}>
+              🪙 {(profileData.coins ?? 0).toLocaleString()}
+            </div>
+            <div className={styles.champsLabel}>Coins Earned</div>
+          </div>
+          <div className={styles.champsDivider} />
+          <div className={styles.champsItem}>
+            <div className={styles.champsValue} style={{ color: '#22c55e' }}>
+              {profileData.sbc_completions ?? 0}
+            </div>
+            <div className={styles.champsLabel}>Challenges Won</div>
+          </div>
         </div>
       </div>
 

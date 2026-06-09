@@ -1,5 +1,7 @@
 import { useState, useEffect, useRef, Component } from 'react';
 import Landing from './components/Landing.jsx';
+import DailyChallenge from './components/DailyChallenge.jsx';
+import SBCBuilder from './components/SBCBuilder.jsx';
 import Setup from './components/Setup.jsx';
 import Draft from './components/Draft.jsx';
 import Results from './components/Results.jsx';
@@ -8,7 +10,7 @@ import SavedTeams from './components/SavedTeams.jsx';
 import Stats from './components/Stats.jsx';
 import Leaderboard from './components/Leaderboard.jsx';
 import { getSlotsForMode } from './data/schemes.js';
-import { trackPlay, subscribePresence } from './utils/analytics.js';
+import { trackPlay, subscribePresence, recordChallengeCompletion } from './utils/analytics.js';
 import landingStyles from './components/Landing.module.css';
 import { AuthProvider } from './hooks/useAuth.jsx';
 import AuthScreen from './components/AuthScreen.jsx';
@@ -36,7 +38,7 @@ class ErrorBoundary extends Component {
 
 const YT_ID = 'LGIiTQpdzCU';
 // Screens that keep the video background alive
-const VIDEO_SCREENS = new Set(['landing', 'stats', 'saved-teams', 'leaderboard', 'auth', 'profile']);
+const VIDEO_SCREENS = new Set(['landing', 'stats', 'saved-teams', 'leaderboard', 'auth', 'profile', 'daily-challenge']);
 
 function emptyRoster(slots) {
   return Object.fromEntries(slots.map(s => [s.id, null]));
@@ -51,8 +53,9 @@ export default function App() {
   const [results, setResults]     = useState(null);
   const [liveCount, setLiveCount] = useState(null);
   const channelRef = useRef(null);
-  const [authReturnScreen, setAuthReturnScreen] = useState(null);
-  const [profileUsername,  setProfileUsername]  = useState(null);
+  const [authReturnScreen,  setAuthReturnScreen]  = useState(null);
+  const [profileUsername,   setProfileUsername]   = useState(null);
+  const [activeChallenge,   setActiveChallenge]   = useState(null); // { dateKey, rules, reward }
 
   // Track presence for the whole session — counts everyone with the tab open
   useEffect(() => {
@@ -71,17 +74,40 @@ export default function App() {
     trackPlay(); // fire-and-forget analytics
   }
 
+  /** Start the Daily Champs Challenge draft */
+  function startDailyChallenge(challenge) {
+    setActiveChallenge(challenge);
+    const cfg = { mode: 'casual', eras: ['all'], showRatings: true };
+    setConfig(cfg);
+    const newSlots = getSlotsForMode('casual');
+    setSlots(newSlots);
+    setRoster(emptyRoster(newSlots));
+    setRerollsLeft(1);
+    setResults(null);
+    setScreen('daily-draft');
+    trackPlay();
+  }
+
+  /** Called by Playoffs when the user wins the Super Bowl in a daily challenge run */
+  async function handleDailyChampion(user) {
+    if (!activeChallenge || !user) return;
+    await recordChallengeCompletion(user.id, activeChallenge.dateKey, activeChallenge.reward);
+  }
+
   function finishDraft(finalRoster, seasonResults) {
     setRoster(finalRoster);
     setResults(seasonResults);
     setScreen('results');
   }
 
-  function goToPlayoffs() { setScreen('playoffs'); }
+  function goToPlayoffs() {
+    setScreen(activeChallenge ? 'daily-playoffs' : 'playoffs');
+  }
 
   function restart() {
     setScreen('landing');
     setResults(null);
+    setActiveChallenge(null);
   }
 
   /** Navigate to AuthScreen, then return to `returnTo` screen on success */
@@ -135,6 +161,14 @@ export default function App() {
           onLeaderboard={() => setScreen('leaderboard')}
           onProfile={goToProfile}
           onSignIn={() => goToAuth('landing', 'access your profile')}
+          onDailyChallenge={() => setScreen('daily-challenge')}
+        />
+      )}
+      {screen === 'daily-challenge' && (
+        <DailyChallenge
+          onStart={startDailyChallenge}
+          onBack={() => setScreen('landing')}
+          onSignIn={() => goToAuth('daily-challenge', 'earn coins from the Daily Champs Challenge')}
         />
       )}
       {screen === 'setup'   && <Setup onBack={() => setScreen('landing')} onStart={startGame} />}
@@ -149,6 +183,14 @@ export default function App() {
           onFinish={finishDraft}
         />
       )}
+      {screen === 'daily-draft' && activeChallenge && (
+        <SBCBuilder
+          slots={getSlotsForMode('casual')}
+          challengeRules={activeChallenge.rules}
+          onFinish={finishDraft}
+          onReset={() => setScreen('daily-challenge')}
+        />
+      )}
       {screen === 'results' && (
         <Results
           results={results}
@@ -158,10 +200,24 @@ export default function App() {
           onRestart={restart}
           onGoToPlayoffs={goToPlayoffs}
           onAuth={(label) => goToAuth('results', label)}
+          isChallenge={!!activeChallenge}
+          challengeDate={activeChallenge?.dateKey}
         />
       )}
       {screen === 'playoffs' && results && (
         <Playoffs results={results} roster={roster} slots={slots} config={config} onRestart={restart} onAuth={(label) => goToAuth('playoffs', label)} />
+      )}
+      {screen === 'daily-playoffs' && results && activeChallenge && (
+        <Playoffs
+          results={results}
+          roster={roster}
+          slots={slots}
+          config={config}
+          onRestart={restart}
+          onChampion={(u) => handleDailyChampion(u)}
+          isChallenge
+          challengeDate={activeChallenge.dateKey}
+        />
       )}
       {screen === 'saved-teams' && <SavedTeams onBack={() => setScreen('landing')} />}
       {screen === 'stats'       && <Stats onBack={() => setScreen('landing')} liveCount={liveCount} />}

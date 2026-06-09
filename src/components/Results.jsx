@@ -191,7 +191,7 @@ function Collapsible({ title, children, defaultOpen = false }) {
 }
 
 // ── Main component ────────────────────────────────────────────────────────────
-export default function Results({ results, roster, slots, config, onRestart, onGoToPlayoffs, onAuth }) {
+export default function Results({ results, roster, slots, config, onRestart, onGoToPlayoffs, onAuth, isChallenge = false, challengeDate }) {
   if (!results) return null;
   const { games, wins, losses, ties, pf, pa,
           totalPassYds, totalRushYds, chemistry, chemNotes, units } = results;
@@ -219,7 +219,9 @@ export default function Results({ results, roster, slots, config, onRestart, onG
     try {
       const dataUrl = await toPng(cardRef.current, { pixelRatio: 2, cacheBust: true });
       const a = document.createElement('a');
-      a.download = `17-0_squad_${wins}-${losses}.png`;
+      a.download = isChallenge && challengeDate
+        ? `17-0_challenge_${challengeDate}.png`
+        : `17-0_squad_${wins}-${losses}.png`;
       a.href = dataUrl;
       a.click();
     } catch (e) {
@@ -419,7 +421,7 @@ export default function Results({ results, roster, slots, config, onRestart, onG
           <h2 className={styles.sectionTitle}>Squad Card</h2>
           <p className={styles.shareCardHint}>Download a card of your squad and result to share.</p>
           <div className={styles.shareCardWrap}>
-            <ShareCard cardRef={cardRef} roster={roster} slots={slots} results={results} eraMode={eraSimMode(config?.eras)} />
+            <ShareCard cardRef={cardRef} roster={roster} slots={slots} results={results} eraMode={eraSimMode(config?.eras)} challengeDate={challengeDate} />
           </div>
           <button
             className={`${styles.screenshotBtn} ${saving ? styles.screenshotBtnSaving : ''}`}
@@ -430,26 +432,30 @@ export default function Results({ results, roster, slots, config, onRestart, onG
           </button>
         </section>}
 
-        {/* ── Leaderboard entry (optional) ── */}
-        <LbEntry
-          wins={wins} losses={losses} ties={ties} ovr={overall}
-          mode={config?.mode ?? 'casual'}
-          eraMode={eraSimMode(config?.eras)}
-          showRatings={config?.showRatings ?? true}
-          madePlayoffs={!!results.playoffs?.madePlayoffs}
-          wonSuperBowl={!!results.playoffs?.wonSuperBowl}
-          onAuth={onAuth}
-        />
+        {/* ── Leaderboard entry (not shown in challenge mode) ── */}
+        {!isChallenge && (
+          <LbEntry
+            wins={wins} losses={losses} ties={ties} ovr={overall}
+            mode={config?.mode ?? 'casual'}
+            eraMode={eraSimMode(config?.eras)}
+            showRatings={config?.showRatings ?? true}
+            madePlayoffs={!!results.playoffs?.madePlayoffs}
+            wonSuperBowl={!!results.playoffs?.wonSuperBowl}
+            onAuth={onAuth}
+          />
+        )}
 
         {/* ── Actions ── */}
         <div className={styles.actions}>
-          <button
-            className={`${styles.saveTeamBtn} ${teamSaved ? styles.saveTeamBtnSaved : ''}`}
-            onClick={handleSaveTeam}
-            disabled={teamSaved}
-          >
-            {teamSaved ? '✅ Team Saved' : '💾 Save Team'}
-          </button>
+          {!isChallenge && (
+            <button
+              className={`${styles.saveTeamBtn} ${teamSaved ? styles.saveTeamBtnSaved : ''}`}
+              onClick={handleSaveTeam}
+              disabled={teamSaved}
+            >
+              {teamSaved ? '✅ Team Saved' : '💾 Save Team'}
+            </button>
+          )}
           <button className={styles.restartBtn} onClick={onRestart}>🔄 Try Again</button>
           <p className={styles.shareHint}>Can you go 17&#8209;0?</p>
         </div>

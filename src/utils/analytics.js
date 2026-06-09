@@ -230,6 +230,45 @@ export async function getProfileRankings(username) {
   ].filter(r => r.rank !== null);
 }
 
+// ── Daily Champs Challenge ────────────────────────────────────────────────────
+
+/** Returns true if the signed-in user has already completed today's challenge. */
+export async function hasTodayCompletion(userId, dateKey) {
+  const sb = getClient();
+  if (!sb || !userId) return false;
+  try {
+    const { data } = await sb
+      .from('challenge_completions')
+      .select('id')
+      .eq('user_id', userId)
+      .eq('challenge_date', dateKey)
+      .maybeSingle();
+    return !!data;
+  } catch { return false; }
+}
+
+/**
+ * Record a Daily Champs completion and award coins.
+ * Idempotent — duplicate inserts (unique constraint error) are treated as ok.
+ */
+export async function recordChallengeCompletion(userId, dateKey, coins = 500) {
+  const sb = getClient();
+  if (!sb || !userId) return { ok: false };
+  try {
+    const { error } = await sb
+      .from('challenge_completions')
+      .insert({ user_id: userId, challenge_date: dateKey });
+    // Unique constraint violation = already completed — not an error
+    if (error && !error.message?.includes('unique')) throw error;
+    if (!error) {
+      await sb.rpc('award_challenge_coins', { p_user_id: userId, p_coins: coins });
+    }
+    return { ok: true };
+  } catch { return { ok: false }; }
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+
 /**
  * Subscribe to live user presence.
  * Returns the channel (call channel.unsubscribe() on cleanup).
