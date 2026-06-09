@@ -244,7 +244,10 @@ export default function Results({ results, roster, slots, config, onRestart, onG
 
   return (
     <div className={styles.page}>
-      <div className={styles.inner}>
+      <div className={styles.topNav}>
+        <button className={styles.homeBtn} onClick={onRestart}>← Home</button>
+      </div>
+      <div className={styles.inner} style={{ padding: '40px 20px 0' }}>
 
         {/* ── Hero ── */}
         <section className={`${styles.hero} ${perfect ? styles.heroPerfect : ''}`}>

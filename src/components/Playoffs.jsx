@@ -446,7 +446,10 @@ export default function Playoffs({ results, roster, slots, config, onRestart, on
               {hasBye ? ' · First-Round Bye 🎟️' : ''}
             </p>
           </div>
-          {endPhase === 'champion' && <div className={styles.champBadge}>SUPER BOWL CHAMPS 🏆</div>}
+          <div className={styles.headerActions}>
+            <button className={styles.homeBtn} onClick={onRestart}>← Home</button>
+            {endPhase === 'champion' && <div className={styles.champBadge}>SUPER BOWL CHAMPS 🏆</div>}
+          </div>
         </header>
 
         {/* Bracket */}
