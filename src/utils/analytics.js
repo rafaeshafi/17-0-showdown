@@ -109,6 +109,14 @@ export async function submitLeaderboard({ username, wins, losses, ties, ovr, mod
 }
 
 /**
+ * Stub — replaced in Task 9 with the real auth-aware implementation.
+ * Allows LbEntry.jsx to import without breaking the build.
+ */
+export async function submitLeaderboardAuthed(_args) {
+  return { ok: false };
+}
+
+/**
  * Fetch leaderboard entries sorted by wins desc, OVR desc.
  * period:      'all' | 'week' | 'today'
  * modeFilter:  'all' | 'casual' | 'pro'

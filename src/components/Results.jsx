@@ -189,7 +189,7 @@ function Collapsible({ title, children, defaultOpen = false }) {
 }
 
 // ── Main component ────────────────────────────────────────────────────────────
-export default function Results({ results, roster, slots, config, onRestart, onGoToPlayoffs }) {
+export default function Results({ results, roster, slots, config, onRestart, onGoToPlayoffs, onAuth }) {
   if (!results) return null;
   const { games, wins, losses, ties, pf, pa,
           totalPassYds, totalRushYds, chemistry, chemNotes, units } = results;
@@ -430,6 +430,7 @@ export default function Results({ results, roster, slots, config, onRestart, onG
           showRatings={config?.showRatings ?? true}
           madePlayoffs={!!results.playoffs?.madePlayoffs}
           wonSuperBowl={!!results.playoffs?.wonSuperBowl}
+          onAuth={onAuth}
         />
 
         {/* ── Actions ── */}
