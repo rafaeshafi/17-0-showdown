@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react';
-import { getLeaderboard } from '../utils/analytics.js';
+import { getLeaderboard, getTodayChallengeCompletions } from '../utils/analytics.js';
 import styles from './Leaderboard.module.css';
 
 const PERIODS = [
@@ -54,6 +54,8 @@ export default function Leaderboard({ onBack, onProfile }) {
   const [statsFilter, setStatsFilter] = useState('all');
   const [entries,     setEntries]     = useState([]);
   const [loading,     setLoading]     = useState(true);
+  const [champions,   setChampions]   = useState([]);
+  const [champsLoaded, setChampsLoaded] = useState(false);
 
   const myUsername = localStorage.getItem('17-0:last-username') || null;
 
@@ -66,6 +68,13 @@ export default function Leaderboard({ onBack, onProfile }) {
     });
   }, [period, modeFilter, eraFilter, statsFilter]);
 
+  useEffect(() => {
+    getTodayChallengeCompletions().then(data => {
+      setChampions(data);
+      setChampsLoaded(true);
+    });
+  }, []);
+
   const myRankIdx = myUsername ? entries.findIndex(e => e.username === myUsername) : -1;
 
   return (
@@ -74,6 +83,37 @@ export default function Leaderboard({ onBack, onProfile }) {
         <button className={styles.back} onClick={onBack}>← Back</button>
         <h1 className={styles.heading}>🏆 Leaderboard</h1>
       </header>
+
+      {/* ── Daily Champs — today's winners ── */}
+      {(champsLoaded && champions.length > 0) && (
+        <div className={styles.champsSection}>
+          <div className={styles.champsHeader}>
+            <span className={styles.champsBolt}>⚡</span>
+            <span className={styles.champsTitle}>Today's Challenge Champions</span>
+            <span className={styles.champsCount}>{champions.length}</span>
+          </div>
+          <div className={styles.champsList}>
+            {champions.map((c, i) => (
+              <button
+                key={`${c.username}-${i}`}
+                className={styles.champsPill}
+                onClick={() => onProfile?.(c.username)}
+              >
+                {i === 0 ? '🥇' : i === 1 ? '🥈' : i === 2 ? '🥉' : '🏆'} {c.username}
+              </button>
+            ))}
+          </div>
+        </div>
+      )}
+      {(champsLoaded && champions.length === 0) && (
+        <div className={styles.champsSection}>
+          <div className={styles.champsHeader}>
+            <span className={styles.champsBolt}>⚡</span>
+            <span className={styles.champsTitle}>Today's Challenge Champions</span>
+          </div>
+          <p className={styles.champsEmpty}>No one has won today yet — be the first!</p>
+        </div>
+      )}
 
       <div className={styles.modeTabs}>
         {MODE_FILTERS.map(m => (

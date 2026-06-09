@@ -267,6 +267,36 @@ export async function recordChallengeCompletion(userId, dateKey, coins = 500) {
   } catch { return { ok: false }; }
 }
 
+/**
+ * Returns today's challenge champions (usernames only, ordered by completion time).
+ * Performs a two-step query: completions → profiles.
+ */
+export async function getTodayChallengeCompletions() {
+  const sb = getClient();
+  if (!sb) return [];
+  try {
+    const d   = new Date();
+    const key = `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+
+    const { data: rows } = await sb
+      .from('challenge_completions')
+      .select('user_id, created_at')
+      .eq('challenge_date', key)
+      .order('created_at', { ascending: true });
+
+    if (!rows || rows.length === 0) return [];
+
+    const ids = [...new Set(rows.map(r => r.user_id))];
+    const { data: profiles } = await sb
+      .from('profiles')
+      .select('id, username')
+      .in('id', ids);
+
+    const map = Object.fromEntries((profiles || []).map(p => [p.id, p.username]));
+    return rows.map(r => ({ username: map[r.user_id] ?? '???' }));
+  } catch { return []; }
+}
+
 // ─────────────────────────────────────────────────────────────────────────────
 
 /**

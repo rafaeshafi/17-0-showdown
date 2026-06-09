@@ -434,7 +434,7 @@ export default function Playoffs({ results, roster, slots, config, onRestart, on
   const COL_LABELS = ['Wild Card', 'Divisional', 'AFC Champ.', 'Super Bowl'];
 
   return (
-    <div className={styles.page}>
+    <div className={`${styles.page} ${isChallenge ? styles.pageChallenge : ''}`}>
       <div className={styles.inner}>
 
         {/* Header */}

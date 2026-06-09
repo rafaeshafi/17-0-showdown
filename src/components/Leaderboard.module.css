@@ -35,6 +35,81 @@
   letter-spacing: -0.5px;
 }
 
+/* ── Daily Champs section ── */
+.champsSection {
+  margin: 14px 16px 0;
+  background: linear-gradient(135deg, rgba(251,191,36,0.08) 0%, rgba(217,119,6,0.05) 100%);
+  border: 1px solid rgba(251,191,36,0.22);
+  border-radius: 14px;
+  padding: 14px 16px;
+}
+
+.champsHeader {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+
+.champsBolt {
+  font-size: 15px;
+  flex-shrink: 0;
+}
+
+.champsTitle {
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: rgba(251,191,36,0.80);
+  flex: 1;
+}
+
+.champsCount {
+  font-size: 11px;
+  font-weight: 800;
+  background: rgba(251,191,36,0.15);
+  border: 1px solid rgba(251,191,36,0.25);
+  color: rgba(251,191,36,0.80);
+  border-radius: 100px;
+  padding: 1px 8px;
+  flex-shrink: 0;
+}
+
+.champsList {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.champsPill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  background: rgba(251,191,36,0.10);
+  border: 1px solid rgba(251,191,36,0.20);
+  border-radius: 100px;
+  color: #f0f6fc;
+  font-size: 13px;
+  font-weight: 700;
+  padding: 5px 12px;
+  cursor: pointer;
+  transition: background 0.15s;
+  white-space: nowrap;
+}
+
+.champsPill:hover {
+  background: rgba(251,191,36,0.18);
+  border-color: rgba(251,191,36,0.35);
+}
+
+.champsEmpty {
+  font-size: 13px;
+  color: rgba(251,191,36,0.50);
+  margin: 0;
+  font-style: italic;
+}
+
 /* ── Mode filter row ── */
 .modeTabs {
   display: flex;

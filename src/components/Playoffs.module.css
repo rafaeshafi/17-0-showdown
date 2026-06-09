@@ -7,6 +7,12 @@
   background: var(--bg);
 }
 
+.pageChallenge {
+  background:
+    radial-gradient(ellipse 100% 25% at 50% 0%, rgba(251,191,36,0.14) 0%, transparent 60%),
+    var(--bg);
+}
+
 .inner {
   width: 100%;
   max-width: 1020px;
