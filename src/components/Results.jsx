@@ -400,7 +400,7 @@ export default function Results({ results, roster, slots, config, onRestart, onG
           <h2 className={styles.sectionTitle}>Squad Card</h2>
           <p className={styles.shareCardHint}>Download a card of your squad and result to share.</p>
           <div className={styles.shareCardWrap}>
-            <ShareCard cardRef={cardRef} roster={roster} slots={slots} results={results} />
+            <ShareCard cardRef={cardRef} roster={roster} slots={slots} results={results} eraMode={eraSimMode(config?.eras)} />
           </div>
           <button
             className={`${styles.screenshotBtn} ${saving ? styles.screenshotBtnSaving : ''}`}

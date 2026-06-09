@@ -1,12 +1,23 @@
 import { calculateTeamOverall, getSeasonNarrative } from '../utils/simulate.js';
 
+const ERA_LABEL = {
+  'modern':    '2010 – PRESENT',
+  'all-eras':  'ALL ERAS',
+  '2020s-era': '2020s',
+  '2010s-era': '2010s',
+  '2000s':     '2000s',
+  '1990s':     '1990s',
+  '1980s':     '1980s',
+  '1970s':     '1970s',
+};
+
 const POS_BG = {
   QB: '#1d4ed8', RB: '#15803d', WR: '#7e22ce', TE: '#9333ea',
   OL: '#c2410c', DL: '#991b1b', LB: '#92400e', CB: '#3730a3',
   S: '#9d174d', K: '#374151', EDGE: '#7c2d12',
 };
 
-export function ShareCard({ cardRef, roster, slots, results }) {
+export function ShareCard({ cardRef, roster, slots, results, eraMode }) {
   const { wins, losses, ties, pf, pa } = results;
   const overall   = calculateTeamOverall(roster);
   const narrative = getSeasonNarrative(wins, losses, ties);
@@ -50,7 +61,7 @@ export function ShareCard({ cardRef, roster, slots, results }) {
             <span>17</span><span style={{ color: c.red, margin:'0 2px' }}>—</span><span>0</span>
           </div>
           <div style={{ fontSize:10, fontWeight:700, letterSpacing:'0.10em', color: c.text3, marginTop:3 }}>
-            NFL DRAFT SIMULATOR · 2010–PRESENT
+            NFL DRAFT SIMULATOR · {ERA_LABEL[eraMode] ?? '2010 – PRESENT'}
           </div>
         </div>
         <div style={{ textAlign:'right' }}>

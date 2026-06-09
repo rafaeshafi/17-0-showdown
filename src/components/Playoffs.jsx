@@ -581,7 +581,7 @@ export default function Playoffs({ results, roster, slots, config, onRestart }) 
             <h2 className={styles.squadCardTitle}>Squad Card</h2>
             <p className={styles.squadCardHint}>Download a card of your squad and result to share.</p>
             <div className={styles.squadCardWrap}>
-              <ShareCard cardRef={cardRef} roster={roster} slots={slots} results={results} />
+              <ShareCard cardRef={cardRef} roster={roster} slots={slots} results={results} eraMode={eraSimMode(config?.eras)} />
             </div>
             <button
               className={`${styles.squadCardBtn} ${saving ? styles.squadCardBtnSaving : ''}`}
