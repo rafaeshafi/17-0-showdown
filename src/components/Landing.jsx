@@ -1,8 +1,22 @@
 import styles from './Landing.module.css';
+import { useAuth } from '../hooks/useAuth.jsx';
+import { getAvatar } from '../data/avatars.js';
 
-export default function Landing({ onStart, onSavedTeams, onStats, onLeaderboard }) {
+export default function Landing({ onStart, onSavedTeams, onStats, onLeaderboard, onProfile, onSignIn }) {
+  const { user, profile } = useAuth();
   return (
     <div className={styles.page}>
+      {/* ── Top-right profile chip ── */}
+      {user ? (
+        <button className={styles.profileChip} onClick={() => onProfile?.(profile?.username)}>
+          <span className={styles.profileAvatar}>{getAvatar(profile?.avatar_id)}</span>
+          <span className={styles.profileName}>{profile?.username ?? '…'}</span>
+        </button>
+      ) : (
+        <button className={styles.signInChip} onClick={() => onSignIn?.()}>
+          Sign In
+        </button>
+      )}
       <div className={styles.center}>
         <div className={styles.badge}>
           <span className={styles.dot} />

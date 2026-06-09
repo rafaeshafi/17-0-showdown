@@ -244,6 +244,62 @@
   background: rgba(255,255,255,0.18);
 }
 
+/* ── Top-right profile / sign-in chip ── */
+.profileChip,
+.signInChip {
+  position: absolute;
+  top: 20px;
+  right: 24px;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  background: rgba(255,255,255,0.10);
+  border: 1px solid rgba(255,255,255,0.18);
+  backdrop-filter: blur(10px);
+  border-radius: 100px;
+  padding: 7px 14px 7px 10px;
+  cursor: pointer;
+  transition: background 0.15s, border-color 0.15s;
+  font-size: 13px;
+  font-weight: 600;
+  color: #fff;
+}
+
+.profileChip:hover,
+.signInChip:hover {
+  background: rgba(255,255,255,0.18);
+  border-color: rgba(255,255,255,0.30);
+}
+
+.signInChip {
+  padding: 7px 16px;
+}
+
+.profileAvatar {
+  font-size: 18px;
+  line-height: 1;
+}
+
+.profileName {
+  color: rgba(255,255,255,0.90);
+  max-width: 120px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+@media (max-width: 480px) {
+  .profileChip,
+  .signInChip {
+    top: 14px;
+    right: 14px;
+    padding: 6px 12px 6px 8px;
+    font-size: 12px;
+  }
+  .profileAvatar { font-size: 16px; }
+}
+
 .footer {
   position: absolute;
   bottom: 24px;

@@ -112,6 +112,8 @@ export default function App() {
           onSavedTeams={() => setScreen('saved-teams')}
           onStats={() => setScreen('stats')}
           onLeaderboard={() => setScreen('leaderboard')}
+          onProfile={goToProfile}
+          onSignIn={() => goToAuth('landing', 'access your profile')}
         />
       )}
       {screen === 'setup'   && <Setup onBack={() => setScreen('landing')} onStart={startGame} />}
