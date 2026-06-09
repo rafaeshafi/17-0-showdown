@@ -1,16 +1,6 @@
-import { createClient } from '@supabase/supabase-js';
+import { supabase } from './supabase.js';
 
-const SUPABASE_URL = import.meta.env.VITE_SUPABASE_URL;
-const SUPABASE_KEY = import.meta.env.VITE_SUPABASE_ANON_KEY;
-
-let _client = null;
-
-function getClient() {
-  if (!_client && SUPABASE_URL && SUPABASE_KEY) {
-    _client = createClient(SUPABASE_URL, SUPABASE_KEY);
-  }
-  return _client;
-}
+function getClient() { return supabase; }
 
 /** Call once when the user starts a draft */
 export async function trackPlay() {
