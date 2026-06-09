@@ -11,11 +11,6 @@ const ERA_SIM_MAP = {
   '2000s': '2000s', '2010s': '2010s-era', '2020s': '2020s-era',
 };
 
-const OVR_COLOR = {
-  99: '#d97706', 95: '#d97706', 94: '#16a34a', 90: '#16a34a',
-  85: '#2563eb', 80: '#7c3aed',
-};
-
 function ovrColor(ovr) {
   if (ovr >= 95) return '#d97706';
   if (ovr >= 90) return '#16a34a';
@@ -29,7 +24,6 @@ function filledCount(roster) {
 }
 
 function startSim(roster, onDone) {
-  // Pick eraMode from the most common era in the roster
   const players = Object.values(roster).filter(Boolean);
   const eraCounts = {};
   for (const p of players) { eraCounts[p._era] = (eraCounts[p._era] || 0) + 1; }
@@ -58,7 +52,7 @@ function startSim(roster, onDone) {
   }
 }
 
-// ── Player picker sub-component ───────────────────────────────────────────────
+// ── Player picker ─────────────────────────────────────────────────────────────
 function PlayerPicker({ slot, onPick, onCancel }) {
   const [query,     setQuery]     = useState('');
   const [eraFilter, setEraFilter] = useState('all');
@@ -111,10 +105,7 @@ function PlayerPicker({ slot, onPick, onCancel }) {
             onClick={() => onPick(p)}
             style={{ borderLeft: `3px solid ${p.color}` }}
           >
-            <span
-              className={styles.pickerOvr}
-              style={{ background: ovrColor(p.overall) }}
-            >{p.overall}</span>
+            <span className={styles.pickerOvr} style={{ background: ovrColor(p.overall) }}>{p.overall}</span>
             <span className={styles.pickerName}>{p.name}</span>
             <span className={styles.pickerTeam}>{p.team}</span>
             <span className={styles.pickerEra}>{p.era}</span>
@@ -128,31 +119,48 @@ function PlayerPicker({ slot, onPick, onCancel }) {
   );
 }
 
-// ── Main SBCBuilder component ─────────────────────────────────────────────────
+// ── Requirements list (shared between sidebar and mobile sheet) ────────────────
+function RequirementsList({ validated }) {
+  return (
+    <>
+      {validated.map((rule, i) => (
+        <div key={i} className={`${styles.reqRow} ${rule.met ? styles.reqMet : ''}`}>
+          <span className={styles.reqIcon}>{rule.met ? '✅' : '❌'}</span>
+          <div className={styles.reqContent}>
+            <span className={styles.reqLabel}>{rule.label}</span>
+            {rule.progress && <span className={styles.reqProgress}>{rule.progress}</span>}
+          </div>
+        </div>
+      ))}
+    </>
+  );
+}
+
+// ── Main component ────────────────────────────────────────────────────────────
 export default function SBCBuilder({ slots, challengeRules, onFinish, onReset }) {
-  const [roster,       setRoster]       = useState(() =>
+  const [roster,     setRoster]     = useState(() =>
     Object.fromEntries(slots.map(s => [s.id, null]))
   );
-  const [activeSlot,   setActiveSlot]   = useState(null); // slotId being filled
-  const [simulating,   setSimulating]   = useState(false);
+  const [activeSlot, setActiveSlot] = useState(null);
+  const [simulating, setSimulating] = useState(false);
+  const [reqOpen,    setReqOpen]    = useState(false);
 
   const totalSlots  = slots.length;
   const filled      = filledCount(roster);
   const validated   = validateRules(roster, challengeRules);
   const canSimulate = filled === totalSlots && allRulesMet(roster, challengeRules);
+  const metCount    = validated.filter(r => r.met).length;
+  const totalRules  = validated.length;
+  const allMet      = metCount === totalRules;
 
   function handlePick(player) {
     if (!activeSlot) return;
     const enriched = {
       ...player,
-      _era:    player.era,
-      _color:  player.color,
-      _accent: player.accent,
-      _year:   player.decade,
-      _team:   player.team,
+      _era: player.era, _color: player.color,
+      _accent: player.accent, _year: player.decade, _team: player.team,
     };
-    const newRoster = { ...roster, [activeSlot]: enriched };
-    setRoster(newRoster);
+    setRoster({ ...roster, [activeSlot]: enriched });
     setActiveSlot(null);
   }
 
@@ -169,91 +177,160 @@ export default function SBCBuilder({ slots, challengeRules, onFinish, onReset })
 
   const currentSlot = activeSlot ? slots.find(s => s.id === activeSlot) : null;
 
+  const simBtnText = simulating
+    ? '🏈 Simulating…'
+    : canSimulate
+      ? '🏆 Simulate Season'
+      : `${filled}/${totalSlots} filled — meet all requirements`;
+
+  const slotGrid = (
+    <div className={styles.slotGrid}>
+      {slots.map(slot => {
+        const player   = roster[slot.id];
+        const isActive = activeSlot === slot.id;
+        return (
+          <button
+            key={slot.id}
+            className={`${styles.slotRow} ${player ? styles.slotFilled : ''} ${isActive ? styles.slotActive : ''}`}
+            style={player ? { borderLeft: `3px solid ${player._color}`, background: `${player._color}18` } : undefined}
+            onClick={() => setActiveSlot(slot.id)}
+          >
+            <span className={`pos-chip pos-${slot.posClass.replace('pos-','')}`}>{slot.label}</span>
+            {player ? (
+              <>
+                <span className={styles.slotName}>{player.name}</span>
+                <span className={styles.slotEra}>{player._era}</span>
+                <span className={styles.slotOvr} style={{ color: ovrColor(player.overall) }}>{player.overall}</span>
+                <button className={styles.slotClear} onClick={(e) => clearSlot(slot.id, e)}>✕</button>
+              </>
+            ) : (
+              <span className={styles.slotEmpty}>+ Pick player</span>
+            )}
+          </button>
+        );
+      })}
+    </div>
+  );
+
+  const simOverlayContent = (
+    <div className={styles.simOverlay}>
+      <div className={styles.simEmoji}>🏈</div>
+      <p className={styles.simText}>Simulating Season…</p>
+      <p className={styles.simSub}>Running 17 games + playoffs</p>
+    </div>
+  );
+
   return (
-    <div className={styles.layout}>
-      {/* ── Left: slot grid + requirements ── */}
-      <aside className={styles.sidebar}>
-        <div className={styles.sidebarHeader}>
-          <h1 className={styles.logo}>17<span>—</span>0</h1>
-          <div className={styles.progress}>{filled}/{totalSlots}</div>
+    <>
+      {/* ═══════════════════════════════════════════════════════════════
+          MOBILE LAYOUT  (max-width: 768px)
+      ══════════════════════════════════════════════════════════════════ */}
+      <div className={styles.mobileLayout}>
+
+        {/* Fixed top bar */}
+        <div className={styles.topBar}>
+          <button className={styles.topBack} onClick={onReset}>←</button>
+          <span className={styles.topLogo}>17<span>—</span>0</span>
+          <span className={styles.topProgress}>{filled}/{totalSlots}</span>
+          <button
+            className={`${styles.topReqPill} ${allMet ? styles.topReqPillDone : ''}`}
+            onClick={() => setReqOpen(o => !o)}
+          >
+            {metCount}/{totalRules} ✓
+          </button>
         </div>
 
-        {/* Slot grid */}
-        <div className={styles.slotGrid}>
-          {slots.map(slot => {
-            const player = roster[slot.id];
-            const isActive = activeSlot === slot.id;
-            return (
-              <button
-                key={slot.id}
-                className={`${styles.slotRow} ${player ? styles.slotFilled : ''} ${isActive ? styles.slotActive : ''}`}
-                style={player ? { borderLeft: `3px solid ${player._color}`, background: `${player._color}18` } : undefined}
-                onClick={() => setActiveSlot(slot.id)}
-              >
-                <span className={`pos-chip pos-${slot.posClass.replace('pos-','')}`}>{slot.label}</span>
-                {player ? (
-                  <>
-                    <span className={styles.slotName}>{player.name}</span>
-                    <span className={styles.slotEra}>{player._era}</span>
-                    <span className={styles.slotOvr} style={{ color: ovrColor(player.overall) }}>{player.overall}</span>
-                    <button className={styles.slotClear} onClick={(e) => clearSlot(slot.id, e)}>✕</button>
-                  </>
-                ) : (
-                  <span className={styles.slotEmpty}>+ Pick player</span>
-                )}
-              </button>
-            );
-          })}
+        {/* Scrollable slot body */}
+        <div className={styles.mobileBody}>
+          {slotGrid}
         </div>
 
-        {/* Requirements */}
-        <div className={styles.requirements}>
-          <div className={styles.reqTitle}>⚡ REQUIREMENTS</div>
-          {validated.map((rule, i) => (
-            <div key={i} className={`${styles.reqRow} ${rule.met ? styles.reqMet : ''}`}>
-              <span className={styles.reqIcon}>{rule.met ? '✅' : '❌'}</span>
-              <span className={styles.reqLabel}>{rule.label}</span>
-              {rule.progress && <span className={styles.reqProgress}>{rule.progress}</span>}
+        {/* Fixed bottom bar */}
+        <div className={styles.bottomBar}>
+          <button
+            className={`${styles.bottomSimBtn} ${canSimulate ? styles.bottomSimBtnReady : ''}`}
+            onClick={handleSimulate}
+            disabled={!canSimulate || simulating}
+          >
+            {simBtnText}
+          </button>
+        </div>
+
+        {/* Requirements bottom sheet */}
+        {reqOpen && (
+          <>
+            <div className={styles.reqBackdrop} onClick={() => setReqOpen(false)} />
+            <div className={styles.reqSheet}>
+              <div className={styles.reqSheetHandle} />
+              <div className={styles.reqSheetHeader}>
+                <span className={styles.reqSheetTitle}>⚡ Requirements</span>
+                <span className={`${styles.reqSheetBadge} ${allMet ? styles.reqSheetBadgeDone : ''}`}>
+                  {metCount}/{totalRules} met
+                </span>
+              </div>
+              <div className={styles.reqSheetList}>
+                <RequirementsList validated={validated} />
+              </div>
+              <button className={styles.reqSheetClose} onClick={() => setReqOpen(false)}>Done</button>
             </div>
-          ))}
-        </div>
+          </>
+        )}
 
-        {/* Simulate */}
-        <button
-          className={`${styles.simBtn} ${canSimulate ? styles.simBtnReady : ''}`}
-          onClick={handleSimulate}
-          disabled={!canSimulate || simulating}
-        >
-          {simulating ? '🏈 Simulating…' : canSimulate ? '🏆 Simulate Season' : `Fill all slots & meet requirements`}
-        </button>
-
-        <button className={styles.resetBtn} onClick={onReset}>← Back to challenge</button>
-      </aside>
-
-      {/* ── Right: player picker or placeholder ── */}
-      <main className={styles.main}>
-        {simulating ? (
-          <div className={styles.simOverlay}>
-            <div className={styles.simEmoji}>🏈</div>
-            <p className={styles.simText}>Simulating Season…</p>
-            <p className={styles.simSub}>Running 17 games + playoffs</p>
-          </div>
-        ) : currentSlot ? (
-          <PlayerPicker
-            slot={currentSlot}
-            onPick={handlePick}
-            onCancel={() => setActiveSlot(null)}
-          />
-        ) : (
-          <div className={styles.placeholder}>
-            <div className={styles.placeholderEmoji}>👈</div>
-            <p className={styles.placeholderText}>Select a position slot to pick a player</p>
-            <p className={styles.placeholderSub}>
-              Browse all {totalSlots} positions. Meet every requirement. Win the Super Bowl.
-            </p>
+        {/* Player picker / sim — full-screen overlay */}
+        {(currentSlot || simulating) && (
+          <div className={styles.pickerOverlay}>
+            {simulating ? simOverlayContent : (
+              <PlayerPicker slot={currentSlot} onPick={handlePick} onCancel={() => setActiveSlot(null)} />
+            )}
           </div>
         )}
-      </main>
-    </div>
+      </div>
+
+      {/* ═══════════════════════════════════════════════════════════════
+          DESKTOP LAYOUT  (min-width: 769px)
+      ══════════════════════════════════════════════════════════════════ */}
+      <div className={styles.desktopLayout}>
+
+        {/* Left sidebar */}
+        <aside className={styles.sidebar}>
+          <div className={styles.sidebarHeader}>
+            <h1 className={styles.logo}>17<span>—</span>0</h1>
+            <div className={styles.progress}>{filled}/{totalSlots}</div>
+          </div>
+
+          {slotGrid}
+
+          <div className={styles.requirements}>
+            <div className={styles.reqTitle}>⚡ REQUIREMENTS</div>
+            <RequirementsList validated={validated} />
+          </div>
+
+          <button
+            className={`${styles.simBtn} ${canSimulate ? styles.simBtnReady : ''}`}
+            onClick={handleSimulate}
+            disabled={!canSimulate || simulating}
+          >
+            {simBtnText}
+          </button>
+
+          <button className={styles.resetBtn} onClick={onReset}>← Back to challenge</button>
+        </aside>
+
+        {/* Right main: picker / placeholder / sim */}
+        <main className={styles.main}>
+          {simulating ? simOverlayContent : currentSlot ? (
+            <PlayerPicker slot={currentSlot} onPick={handlePick} onCancel={() => setActiveSlot(null)} />
+          ) : (
+            <div className={styles.placeholder}>
+              <div className={styles.placeholderEmoji}>👈</div>
+              <p className={styles.placeholderText}>Select a position slot to pick a player</p>
+              <p className={styles.placeholderSub}>
+                Browse all {totalSlots} positions. Meet every requirement. Win the Super Bowl.
+              </p>
+            </div>
+          )}
+        </main>
+      </div>
+    </>
   );
 }
