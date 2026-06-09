@@ -174,6 +174,20 @@ function StatsGroup({ title, players, seasonTotals }) {
   );
 }
 
+// ── Collapsible section ───────────────────────────────────────────────────────
+function Collapsible({ title, children, defaultOpen = false }) {
+  const [open, setOpen] = useState(defaultOpen);
+  return (
+    <section className={styles.section}>
+      <button className={styles.collapsibleHeader} onClick={() => setOpen(o => !o)}>
+        <h2 className={styles.collapsibleTitle}>{title}</h2>
+        <span className={`${styles.chevron} ${open ? styles.chevronOpen : ''}`}>▼</span>
+      </button>
+      {open && <div className={styles.collapsibleBody}>{children}</div>}
+    </section>
+  );
+}
+
 // ── Main component ────────────────────────────────────────────────────────────
 export default function Results({ results, roster, slots, config, onRestart, onGoToPlayoffs }) {
   if (!results) return null;
@@ -262,8 +276,7 @@ export default function Results({ results, roster, slots, config, onRestart, onG
 
         {/* ── Unit ratings ── */}
         {units && (
-          <section className={styles.section}>
-            <h2 className={styles.sectionTitle}>Unit Ratings</h2>
+          <Collapsible title="Unit Ratings">
             <div className={styles.unitGrid}>
               <div className={styles.unitGroup}>
                 <p className={styles.unitGroupLabel}>⚔️ OFFENSE</p>
@@ -300,7 +313,7 @@ export default function Results({ results, roster, slots, config, onRestart, onG
                 ))}
               </div>
             )}
-          </section>
+          </Collapsible>
         )}
 
         {/* ── Formation ── */}
@@ -310,16 +323,14 @@ export default function Results({ results, roster, slots, config, onRestart, onG
         </section>
 
         {/* ── Player Stats ── */}
-        <section className={styles.section}>
-          <h2 className={styles.sectionTitle}>Player Stats</h2>
+        <Collapsible title="Player Stats">
           <StatsGroup title="Offense" players={offPlayers} seasonTotals={results} />
           <StatsGroup title="Defense" players={defPlayers} seasonTotals={results} />
           <StatsGroup title="Special Teams" players={stPlayers} seasonTotals={results} />
-        </section>
+        </Collapsible>
 
         {/* ── Schedule ── */}
-        <section className={styles.section}>
-          <h2 className={styles.sectionTitle}>Season Results</h2>
+        <Collapsible title="Season Results">
           {/* W/L visual timeline */}
           <div className={styles.wlTimeline}>
             {games.map((g, i) => (
@@ -369,7 +380,7 @@ export default function Results({ results, roster, slots, config, onRestart, onG
               return rows;
             })()}
           </div>
-        </section>
+        </Collapsible>
 
         {/* ── Playoff CTA ── */}
         {results.playoffs?.madePlayoffs ? (

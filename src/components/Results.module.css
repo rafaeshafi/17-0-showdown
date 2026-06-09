@@ -125,6 +125,38 @@
   border-bottom: 1px solid var(--border);
 }
 
+/* Collapsible sections */
+.collapsibleHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  background: none;
+  border: none;
+  border-bottom: 1px solid var(--border);
+  padding: 0 0 12px;
+  margin-bottom: 0;
+  cursor: pointer;
+  color: var(--text);
+  text-align: left;
+  -webkit-tap-highlight-color: transparent;
+}
+.collapsibleHeader:hover { opacity: 0.75; }
+.collapsibleTitle {
+  font-size: 18px;
+  font-weight: 800;
+  margin: 0;
+}
+.chevron {
+  font-size: 11px;
+  color: var(--text3, #94a3b8);
+  transition: transform 0.2s ease;
+  flex-shrink: 0;
+  margin-left: 8px;
+}
+.chevronOpen { transform: rotate(180deg); }
+.collapsibleBody { padding-top: 16px; }
+
 /* W/L visual timeline */
 .wlTimeline {
   display: flex;
