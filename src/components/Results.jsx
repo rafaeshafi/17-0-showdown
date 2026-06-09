@@ -203,13 +203,14 @@ export default function Results({ results, roster, slots, config, onRestart, onG
   const { user } = useAuth();
   const overall = calculateTeamOverall(roster);
 
-  function handleSaveTeam() {
+  async function handleSaveTeam() {
     if (user) {
-      saveTeamCloud(user.id, { roster, slots, results, config });
+      const saved = await saveTeamCloud(user.id, { roster, slots, results, config });
+      if (saved) setTeamSaved(true);
     } else {
       saveTeam({ roster, slots, results, config });
+      setTeamSaved(true);
     }
-    setTeamSaved(true);
   }
 
   async function handleScreenshot() {

@@ -249,7 +249,7 @@ export default function SavedTeams({ onBack }) {
     }
     load();
     return () => { cancelled = true; };
-  }, [user]);
+  }, [user?.id]);
 
   // Build the filter pill list from only the eras that actually appear in saved teams
   const presentEraKeys = [...new Set(teams.map(t => getEraKey(t.config)))];

@@ -275,13 +275,14 @@ export default function Playoffs({ results, roster, slots, config, onRestart }) 
 
   const { user } = useAuth();
 
-  function handleSaveTeam() {
+  async function handleSaveTeam() {
     if (user) {
-      saveTeamCloud(user.id, { roster, slots, results, playoffRun: roundResults });
+      const saved = await saveTeamCloud(user.id, { roster, slots, results, playoffRun: roundResults });
+      if (saved) setTeamSaved(true);
     } else {
       saveTeam({ roster, slots, results, playoffRun: roundResults });
+      setTeamSaved(true);
     }
-    setTeamSaved(true);
   }
 
   async function handleScreenshot() {

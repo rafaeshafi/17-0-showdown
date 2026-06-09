@@ -24,10 +24,14 @@ export function AuthProvider({ children }) {
     });
 
     // Keep auth state in sync with Supabase session events
-    const { data: { subscription } } = supabase.auth.onAuthStateChange((_event, session) => {
+    const { data: { subscription } } = supabase.auth.onAuthStateChange((event, session) => {
       setUser(session?.user ?? null);
-      if (session?.user) fetchProfile(session.user.id);
-      else { setProfile(null); setLoading(false); }
+      if (session?.user) {
+        fetchProfile(session.user.id);
+        if (event === 'SIGNED_IN') {
+          migrateLocalTeams(session.user.id); // fire-and-forget, idempotent
+        }
+      } else { setProfile(null); setLoading(false); }
     });
 
     return () => subscription.unsubscribe();
