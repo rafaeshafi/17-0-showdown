@@ -329,6 +329,8 @@
     font-size: 12px;
   }
   .profileAvatar { font-size: 16px; }
+  /* Push content down so the badge clears the absolute-positioned chip */
+  .center { padding-top: 52px; }
 }
 
 .footer {
