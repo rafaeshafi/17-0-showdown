@@ -36,7 +36,7 @@
   /* Start invisible — hides the YouTube loading/buffering overlay (centre play button).
      Fades in after 1 s, by which time autoplay has started and the YT UI is gone. */
   opacity: 0;
-  animation: videoReveal 0.6s 4.5s forwards;
+  animation: videoReveal 1.5s 6s forwards;
 }
 
 @keyframes videoReveal {
