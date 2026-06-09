@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { useAuth } from '../hooks/useAuth.js';
+import { useAuth } from '../hooks/useAuth.jsx';
 import AvatarPicker from './AvatarPicker.jsx';
 import { validateUsername } from '../utils/nameFilter.js';
 import styles from './AuthScreen.module.css';
