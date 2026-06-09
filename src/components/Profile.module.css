@@ -1,7 +1,10 @@
 .screen {
+  position: relative;
+  z-index: 1;
   min-height: 100vh;
   color: #f0f6fc;
   padding-bottom: 40px;
+  background: #0d1117;
 }
 
 .header {
