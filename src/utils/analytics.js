@@ -109,11 +109,41 @@ export async function submitLeaderboard({ username, wins, losses, ties, ovr, mod
 }
 
 /**
- * Stub — replaced in Task 9 with the real auth-aware implementation.
- * Allows LbEntry.jsx to import without breaking the build.
+ * Submit a leaderboard entry for an authenticated user.
+ * Upserts on user_id — one entry per account.
+ * Only updates if the new score is better (more wins, or same wins + higher OVR).
+ *
+ * Returns { ok: true } | { ok: true, unchanged: true } | { ok: false }
  */
-export async function submitLeaderboardAuthed(_args) {
-  return { ok: false };
+export async function submitLeaderboardAuthed({ userId, username, wins, losses, ties, ovr, mode, eraMode, blind, madePlayoffs, wonSuperBowl }) {
+  const sb = getClient();
+  if (!sb || !userId) return { ok: false };
+  try {
+    const { data: existing } = await sb
+      .from('leaderboard')
+      .select('wins, ovr')
+      .eq('user_id', userId)
+      .maybeSingle();
+
+    if (existing) {
+      const isBetter = wins > existing.wins || (wins === existing.wins && ovr > existing.ovr);
+      if (!isBetter) return { ok: true, unchanged: true };
+    }
+
+    const { error } = await sb.from('leaderboard').upsert({
+      user_id: userId,
+      username,
+      wins, losses, ties, ovr, mode,
+      era_mode: eraMode || 'modern',
+      blind: blind ?? false,
+      made_playoffs: madePlayoffs,
+      won_super_bowl: wonSuperBowl,
+      updated_at: new Date().toISOString(),
+    }, { onConflict: 'user_id' });
+
+    if (error) throw error;
+    return { ok: true };
+  } catch { return { ok: false }; }
 }
 
 /**
@@ -134,7 +164,7 @@ export async function getLeaderboard(period = 'all', limit = 100, modeFilter = '
   try {
     let query = sb
       .from('leaderboard')
-      .select('username, wins, losses, ties, ovr, mode, era_mode, blind, made_playoffs, won_super_bowl, updated_at')
+      .select('username, wins, losses, ties, ovr, mode, era_mode, blind, made_playoffs, won_super_bowl, updated_at, user_id')
       .order('wins', { ascending: false })
       .order('ovr',  { ascending: false })
       .limit(limit);
@@ -179,6 +209,25 @@ export async function getMyRank(username, period = 'all', modeFilter = 'all', er
     const idx = entries.findIndex(e => e.username === username);
     return idx >= 0 ? idx + 1 : null;
   } catch { return null; }
+}
+
+/**
+ * Returns rank data for a profile page.
+ * Fetches three key filter combinations in parallel.
+ * Returns an array of { label, sublabel, rank } (rank is null if not on board).
+ */
+export async function getProfileRankings(username) {
+  if (!username) return [];
+  const [allAll, proAll, casualAll] = await Promise.all([
+    getMyRank(username, 'all', 'all'),
+    getMyRank(username, 'all', 'pro'),
+    getMyRank(username, 'all', 'casual'),
+  ]);
+  return [
+    { label: 'All Modes · All Eras', sublabel: 'All Time', rank: allAll },
+    { label: 'Pro · All Eras',       sublabel: 'All Time', rank: proAll },
+    { label: 'Casual · All Eras',    sublabel: 'All Time', rank: casualAll },
+  ].filter(r => r.rank !== null);
 }
 
 /**
