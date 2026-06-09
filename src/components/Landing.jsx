@@ -1,9 +1,12 @@
+import { useState } from 'react';
 import styles from './Landing.module.css';
 import { useAuth } from '../hooks/useAuth.jsx';
 import { getAvatar } from '../data/avatars.js';
+import FeedbackModal from './FeedbackModal.jsx';
 
 export default function Landing({ onStart, onSavedTeams, onStats, onLeaderboard, onProfile, onSignIn }) {
   const { user, profile } = useAuth();
+  const [feedbackOpen, setFeedbackOpen] = useState(false);
   return (
     <div className={styles.page}>
       {/* ── Top-right profile chip ── */}
@@ -50,7 +53,10 @@ export default function Landing({ onStart, onSavedTeams, onStats, onLeaderboard,
           <button className={styles.navLink} onClick={onSavedTeams}>🗂️ My Teams</button>
           <button className={styles.navLink} onClick={onStats}>📊 Live Stats</button>
           <button className={styles.navLink} onClick={onLeaderboard}>🏆 Leaderboard</button>
+          <button className={styles.navLink} onClick={() => setFeedbackOpen(true)}>💬 Feedback</button>
         </div>
+
+        {feedbackOpen && <FeedbackModal onClose={() => setFeedbackOpen(false)} />}
 
         <div className={styles.stats}>
           <div className={styles.stat}>

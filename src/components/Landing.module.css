@@ -176,7 +176,9 @@
 
 .navLinks {
   display: flex;
-  gap: 12px;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px;
   margin-top: 4px;
   margin-bottom: 40px;
 }

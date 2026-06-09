@@ -134,3 +134,53 @@
 }
 
 .backBtn:hover { color: #fff; }
+
+/* ── Mobile ── */
+@media (max-width: 480px) {
+  .screen {
+    padding: 16px 12px;
+    justify-content: flex-start;
+    padding-top: env(safe-area-inset-top, 24px);
+  }
+
+  .card {
+    max-width: 100%;
+    padding: 22px 18px;
+    border-radius: 14px;
+    gap: 16px;
+    /* Push card down a little so it's not hard against the top */
+    margin-top: 24px;
+  }
+
+  .logo {
+    font-size: 24px;
+  }
+
+  .tab {
+    font-size: 12px;
+    padding: 9px 6px;
+  }
+
+  .label {
+    font-size: 11px;
+  }
+
+  .input {
+    font-size: 16px; /* Prevents iOS zoom on focus */
+    padding: 12px 12px;
+  }
+
+  .submit {
+    padding: 14px;
+    font-size: 16px;
+  }
+
+  .hint {
+    font-size: 11px;
+  }
+
+  .backBtn {
+    font-size: 14px;
+    padding: 4px 0;
+  }
+}

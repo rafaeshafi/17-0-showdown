@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { useAuth } from '../hooks/useAuth.jsx';
 import AvatarPicker from './AvatarPicker.jsx';
 import { validateUsername } from '../utils/nameFilter.js';
@@ -12,7 +12,12 @@ import styles from './AuthScreen.module.css';
  *   returnLabel — short label shown in the CTA, e.g. "save your team" (optional)
  */
 export default function AuthScreen({ onSuccess, onBack, returnLabel }) {
-  const { signUp, signIn } = useAuth();
+  const { signUp, signIn, user } = useAuth();
+
+  // Auto-advance when the confirmation link signs the user in (PKCE redirect)
+  useEffect(() => {
+    if (user) onSuccess?.();
+  }, [user]);
 
   const [tab,       setTab]       = useState('signup'); // 'signup' | 'signin'
   const [username,  setUsername]  = useState('');
@@ -38,7 +43,7 @@ export default function AuthScreen({ onSuccess, onBack, returnLabel }) {
     try {
       const { error: err } = await signUp({ email: email.trim(), password, username: username.trim(), avatarId });
       if (err) { setError(err.message); return; }
-      setSuccess('Check your email to confirm your account, then come back to sign in.');
+      setSuccess("Confirmation email sent! Check your inbox (and junk/spam folder). Clicking the link will sign you in automatically.");
       setTab('signin');
     } finally {
       setBusy(false);
