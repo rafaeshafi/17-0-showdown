@@ -47,7 +47,7 @@ function rankLabel(i) {
   return `#${i + 1}`;
 }
 
-export default function Leaderboard({ onBack }) {
+export default function Leaderboard({ onBack, onProfile }) {
   const [period,      setPeriod]      = useState('all');
   const [modeFilter,  setModeFilter]  = useState('all');
   const [eraFilter,   setEraFilter]   = useState('all');
@@ -155,7 +155,20 @@ export default function Leaderboard({ onBack }) {
                 return (
                   <tr key={e.username} className={`${styles.row} ${isMe ? styles.rowMe : ''}`}>
                     <td className={styles.tdRank}>{rankLabel(i)}</td>
-                    <td className={styles.tdUser}>{e.username}</td>
+                    <td className={styles.tdUser}>
+                      {e.user_id ? (
+                        <button
+                          style={{ background: 'none', border: 'none', color: '#f0f6fc', fontWeight: 700, cursor: 'pointer', padding: 0, fontSize: 'inherit', textDecoration: 'underline', textDecorationColor: 'rgba(255,255,255,0.3)' }}
+                          onClick={() => onProfile?.(e.username)}
+                        >
+                          {e.username}
+                        </button>
+                      ) : (
+                        <span style={{ color: '#8b949e' }}>
+                          {e.username} <span title="Guest entry — no account">🎮</span>
+                        </span>
+                      )}
+                    </td>
                     <td className={styles.tdRec}>{rec}</td>
                     <td className={styles.tdOvr} style={{ color: e.blind ? '#4b5563' : ovrColor(e.ovr) }}>
                       {e.blind ? '?' : e.ovr}
