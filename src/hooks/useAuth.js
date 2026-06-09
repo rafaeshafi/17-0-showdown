@@ -33,11 +33,12 @@ export function AuthProvider({ children }) {
   }, []);
 
   async function fetchProfile(userId) {
-    const { data } = await supabase
+    const { data, error } = await supabase
       .from('profiles')
       .select('*')
       .eq('id', userId)
       .single();
+    if (error) console.error('[useAuth] fetchProfile failed:', error.message);
     setProfile(data ?? null);
     setLoading(false);
   }
@@ -66,7 +67,11 @@ export function AuthProvider({ children }) {
         username:  username.trim(),
         avatar_id: avatarId || 'football',
       });
-      if (profileError) return { error: profileError };
+      if (profileError) {
+        // Auth user created but profile failed — sign them out so they can retry
+        await supabase.auth.signOut();
+        return { error: { message: 'Account created but profile setup failed. Please try again.' } };
+      }
     }
 
     return {};
@@ -74,12 +79,14 @@ export function AuthProvider({ children }) {
 
   /** Signs in with email + password. Returns { error } on failure, {} on success. */
   async function signIn({ email, password }) {
+    if (!supabase) return { error: { message: 'Supabase not configured.' } };
     const { error } = await supabase.auth.signInWithPassword({ email, password });
     return error ? { error } : {};
   }
 
   /** Signs out and clears local auth state. */
   async function signOut() {
+    if (!supabase) return;
     await supabase.auth.signOut();
     setUser(null);
     setProfile(null);
@@ -90,6 +97,7 @@ export function AuthProvider({ children }) {
    * Returns { error } on failure, {} on success.
    */
   async function updateProfile(updates) {
+    if (!supabase) return { error: { message: 'Supabase not configured.' } };
     if (!user) return { error: { message: 'Not signed in.' } };
     const { data, error } = await supabase
       .from('profiles')
