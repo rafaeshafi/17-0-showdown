@@ -54,6 +54,8 @@ export function AuthProvider({ children }) {
    * Returns { error } on failure, {} on success (email confirmation pending).
    */
   async function signUp({ email, password, username, avatarId }) {
+    if (!supabase) return { error: { message: 'Auth service unavailable.' } };
+
     // 1. Check username isn't taken
     const { count } = await supabase
       .from('profiles')
@@ -61,23 +63,19 @@ export function AuthProvider({ children }) {
       .eq('username', username);
     if (count > 0) return { error: { message: 'Username already taken — try another.' } };
 
-    // 2. Create auth user
-    const { data, error: authError } = await supabase.auth.signUp({ email, password });
+    // 2. Create auth user — pass username + avatar as metadata so the DB trigger
+    //    can create the profile row immediately (SECURITY DEFINER bypasses RLS,
+    //    which means this works regardless of whether email confirmation is required).
+    const { data, error: authError } = await supabase.auth.signUp({
+      email,
+      password,
+      options: { data: { username: username.trim(), avatar_id: avatarId || 'football' } },
+    });
     if (authError) return { error: authError };
 
-    // 3. Create profile row (user may need to confirm email first, so we handle missing user)
-    if (data.user) {
-      const { error: profileError } = await supabase.from('profiles').insert({
-        id:        data.user.id,
-        username:  username.trim(),
-        avatar_id: avatarId || 'football',
-      });
-      if (profileError) {
-        // Auth user created but profile failed — sign them out so they can retry
-        await supabase.auth.signOut();
-        return { error: { message: 'Account created but profile setup failed. Please try again.' } };
-      }
-      migrateLocalTeams(data.user.id);  // silent fire-and-forget
+    // 3. If we got an immediate session (email confirmation disabled), migrate teams
+    if (data.session) {
+      migrateLocalTeams(data.user.id);  // fire-and-forget, idempotent
     }
 
     return {};
