@@ -49,6 +49,14 @@
   align-items: center;
   gap: 8px;
   margin-bottom: 10px;
+  user-select: none;
+}
+
+.champsHeaderClickable {
+  cursor: pointer;
+}
+.champsHeaderClickable:hover .champsTitle {
+  color: rgba(251,191,36,1);
 }
 
 .champsBolt {
@@ -63,6 +71,25 @@
   text-transform: uppercase;
   color: rgba(251,191,36,0.80);
   flex: 1;
+}
+
+.champsFirstUser {
+  font-size: 13px;
+  font-weight: 800;
+  color: rgba(251,191,36,0.95);
+  letter-spacing: 0.01em;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 140px;
+  flex-shrink: 1;
+}
+
+.champsChevron {
+  font-size: 9px;
+  color: rgba(251,191,36,0.55);
+  flex-shrink: 0;
+  margin-left: 2px;
 }
 
 .champsCount {
@@ -80,6 +107,8 @@
   display: flex;
   flex-wrap: wrap;
   gap: 6px;
+  padding-top: 10px;
+  border-top: 1px solid rgba(251,191,36,0.12);
 }
 
 .champsPill {

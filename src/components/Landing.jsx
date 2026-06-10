@@ -66,8 +66,6 @@ export default function Landing({ onStart, onSavedTeams, onStats, onLeaderboard,
           <button className={styles.navLink} onClick={() => setFeedbackOpen(true)}>💬 Feedback</button>
         </div>
 
-        {feedbackOpen && <FeedbackModal onClose={() => setFeedbackOpen(false)} />}
-
         <div className={styles.stats}>
           <div className={styles.stat}>
             <strong>455</strong>
@@ -90,6 +88,8 @@ export default function Landing({ onStart, onSavedTeams, onStats, onLeaderboard,
           </div>
         </div>
       </div>
+
+      {feedbackOpen && <FeedbackModal onClose={() => setFeedbackOpen(false)} />}
 
       <footer className={styles.footer}>
         <p>Inspired by <a href="https://38-0.app" target="_blank" rel="noreferrer">38-0.app</a> &amp; <a href="https://82-0.com" target="_blank" rel="noreferrer">82-0.com</a></p>

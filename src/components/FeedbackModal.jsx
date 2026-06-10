@@ -63,11 +63,13 @@ export default function FeedbackModal({ onClose }) {
           </div>
         ) : (
           <form onSubmit={handleSubmit} className={styles.form}>
-            {/* Bug callout */}
-            <div className={styles.bugCallout}>
-              <span className={styles.bugIcon}>🐛</span>
-              <span>Found a bug? <strong>Reporting it is the single most important thing you can do</strong> to help improve the game.</span>
-            </div>
+            {/* Bug callout — only shown when bug type is selected */}
+            {type === 'bug' && (
+              <div className={styles.bugCallout}>
+                <span className={styles.bugIcon}>🐛</span>
+                <span>Found a bug? <strong>Reporting it is the single most important thing you can do</strong> to help improve the game.</span>
+              </div>
+            )}
 
             {/* Type selector */}
             <div className={styles.typeRow}>
@@ -111,7 +113,7 @@ export default function FeedbackModal({ onClose }) {
                     : 'Tell us anything...'
                 }
                 value={message}
-                onChange={e => setMessage(e.target.value)}
+                onChange={e => { setMessage(e.target.value); if (error) setError(''); }}
                 rows={4}
                 maxLength={1000}
                 required

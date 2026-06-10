@@ -54,8 +54,9 @@ export default function Leaderboard({ onBack, onProfile }) {
   const [statsFilter, setStatsFilter] = useState('all');
   const [entries,     setEntries]     = useState([]);
   const [loading,     setLoading]     = useState(true);
-  const [champions,   setChampions]   = useState([]);
+  const [champions,    setChampions]    = useState([]);
   const [champsLoaded, setChampsLoaded] = useState(false);
+  const [champsOpen,   setChampsOpen]   = useState(false);
 
   const myUsername = localStorage.getItem('17-0:last-username') || null;
 
@@ -85,33 +86,37 @@ export default function Leaderboard({ onBack, onProfile }) {
       </header>
 
       {/* ── Daily Champs — today's winners ── */}
-      {(champsLoaded && champions.length > 0) && (
+      {champsLoaded && (
         <div className={styles.champsSection}>
-          <div className={styles.champsHeader}>
+          <div
+            className={`${styles.champsHeader} ${champions.length > 0 ? styles.champsHeaderClickable : ''}`}
+            onClick={() => champions.length > 0 && setChampsOpen(o => !o)}
+          >
             <span className={styles.champsBolt}>⚡</span>
             <span className={styles.champsTitle}>Today's Challenge Champions</span>
-            <span className={styles.champsCount}>{champions.length}</span>
+            {champions.length > 0 ? (
+              <>
+                <span className={styles.champsFirstUser}>🥇 {champions[0].username}</span>
+                <span className={styles.champsCount}>{champions.length}</span>
+                <span className={styles.champsChevron}>{champsOpen ? '▲' : '▼'}</span>
+              </>
+            ) : null}
           </div>
-          <div className={styles.champsList}>
-            {champions.map((c, i) => (
-              <button
-                key={`${c.username}-${i}`}
-                className={styles.champsPill}
-                onClick={() => onProfile?.(c.username)}
-              >
-                {i === 0 ? '🥇' : i === 1 ? '🥈' : i === 2 ? '🥉' : '🏆'} {c.username}
-              </button>
-            ))}
-          </div>
-        </div>
-      )}
-      {(champsLoaded && champions.length === 0) && (
-        <div className={styles.champsSection}>
-          <div className={styles.champsHeader}>
-            <span className={styles.champsBolt}>⚡</span>
-            <span className={styles.champsTitle}>Today's Challenge Champions</span>
-          </div>
-          <p className={styles.champsEmpty}>No one has won today yet — be the first!</p>
+          {champions.length === 0 ? (
+            <p className={styles.champsEmpty}>No one has won today yet — be the first!</p>
+          ) : champsOpen ? (
+            <div className={styles.champsList}>
+              {champions.map((c, i) => (
+                <button
+                  key={`${c.username}-${i}`}
+                  className={styles.champsPill}
+                  onClick={ev => { ev.stopPropagation(); onProfile?.(c.username); }}
+                >
+                  {i === 0 ? '🥇' : i === 1 ? '🥈' : i === 2 ? '🥉' : '🏆'} {c.username}
+                </button>
+              ))}
+            </div>
+          ) : null}
         </div>
       )}
 

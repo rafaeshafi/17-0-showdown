@@ -280,9 +280,9 @@ export async function getTodayChallengeCompletions() {
 
     const { data: rows } = await sb
       .from('challenge_completions')
-      .select('user_id, created_at')
+      .select('user_id, completed_at')
       .eq('challenge_date', key)
-      .order('created_at', { ascending: true });
+      .order('completed_at', { ascending: true });
 
     if (!rows || rows.length === 0) return [];
 
