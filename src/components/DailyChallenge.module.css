@@ -49,6 +49,22 @@
   border-radius: 100px;
 }
 
+.theme {
+  font-size: 22px;
+  font-weight: 900;
+  color: #f0f6fc;
+  letter-spacing: -0.01em;
+  margin-top: 2px;
+}
+
+.subtitle {
+  font-size: 12px;
+  color: rgba(255,255,255,0.48);
+  line-height: 1.5;
+  max-width: 320px;
+  margin: 0 auto;
+}
+
 .date {
   font-size: 13px;
   color: rgba(255,255,255,0.40);

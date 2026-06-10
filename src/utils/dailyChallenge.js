@@ -257,10 +257,41 @@ function rulesConflict(rules) {
   return false;
 }
 
+// ── Pinned / themed challenges ────────────────────────────────────────────────
+// Hand-curated rules for specific dates. Each entry has an optional theme +
+// subtitle shown in the UI, and exactly 5 rules (AVG_OVR_CAP is appended).
+const PINNED_CHALLENGES = {
+  '2026-06-10': {
+    theme:    '⚽ World Cup Eve',
+    subtitle: 'The 2026 FIFA World Cup kicks off tomorrow on American soil. Field the most iconic squad football has ever seen.',
+    rules: [
+      { type: 'OVR_MINIMUM_POSITION', position: 'QB', threshold: 93,
+        label: 'QB must be rated 93+' },
+      { type: 'ERA_DOUBLE_DIP', eraA: '2000s', eraB: '2010s', countA: 3, countB: 3,
+        label: 'At least 3 from the 2000s AND 3 from the 2010s' },
+      { type: 'OVR_MAXIMUM_POSITION', position: 'RB', ceiling: 90,
+        label: 'RB must be rated 90 or below' },
+      { type: 'CONFERENCE_MINIMUM', conference: 'NFC', count: 5,
+        label: 'At least 5 players from NFC teams' },
+      { type: 'ERA_CLASSIC',
+        label: 'At least 1 player from the 1970s or 1980s' },
+    ],
+  },
+};
+
 // ── Public API ────────────────────────────────────────────────────────────────
 
 /** Returns today's challenge (deterministic from date — same for every user). */
 export function getTodayChallenge(seedOverride) {
+  const dateKey = todayKey();
+
+  // Pinned challenges take priority (unless a seed is explicitly forced, e.g. preview)
+  if (!seedOverride && PINNED_CHALLENGES[dateKey]) {
+    const p     = PINNED_CHALLENGES[dateKey];
+    const rules = [...p.rules, buildAvgCap(p.rules)];
+    return { dateKey, seed: 0, rules, reward: 500, theme: p.theme, subtitle: p.subtitle };
+  }
+
   const seed = seedOverride ?? todaySeed();
   const rng  = createRng(seed);
 
@@ -299,7 +330,7 @@ export function getTodayChallenge(seedOverride) {
   const cap = buildAvgCap(rules);
   rules = [...rules, cap];
 
-  return { dateKey: todayKey(), seed, rules, reward: 500 };
+  return { dateKey, seed, rules, reward: 500 };
 }
 
 // ── Validation ────────────────────────────────────────────────────────────────

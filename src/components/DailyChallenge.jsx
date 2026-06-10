@@ -41,7 +41,13 @@ export default function DailyChallenge({ onStart, onBack, onSignIn }) {
         {/* Header */}
         <div className={styles.header}>
           <div className={styles.badge}>⚡ DAILY CHAMPS CHALLENGE</div>
+          {challenge.theme && (
+            <div className={styles.theme}>{challenge.theme}</div>
+          )}
           <div className={styles.date}>{dateLabel}</div>
+          {challenge.subtitle && (
+            <div className={styles.subtitle}>{challenge.subtitle}</div>
+          )}
         </div>
 
         {/* Goal */}
