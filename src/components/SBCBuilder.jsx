@@ -54,19 +54,38 @@ function startSim(roster, onDone) {
 
 // ── Player picker ─────────────────────────────────────────────────────────────
 function PlayerPicker({ slot, onPick, onCancel }) {
-  const [query,     setQuery]     = useState('');
-  const [eraFilter, setEraFilter] = useState('all');
+  const [query,      setQuery]      = useState('');
+  const [eraFilter,  setEraFilter]  = useState('all');
+  const [teamFilter, setTeamFilter] = useState('all');
 
   const pool = useMemo(() => getPlayersForSlot(slot), [slot.id]);
+
+  // Teams available within the current era selection
+  const teams = useMemo(() => {
+    const src = eraFilter === 'all' ? pool : pool.filter(p => p.era === eraFilter);
+    const seen = new Set();
+    const list = [];
+    for (const p of src) {
+      if (!seen.has(p.team)) { seen.add(p.team); list.push(p.team); }
+    }
+    return list.sort((a, b) => a.localeCompare(b));
+  }, [pool, eraFilter]);
+
+  // Reset team when era changes (selected team may not exist in new era)
+  function handleEraChange(era) {
+    setEraFilter(era);
+    setTeamFilter('all');
+  }
 
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase();
     return pool.filter(p => {
-      if (eraFilter !== 'all' && p.era !== eraFilter) return false;
-      if (q && !p.name.toLowerCase().includes(q) && !p.team.toLowerCase().includes(q)) return false;
+      if (eraFilter  !== 'all' && p.era  !== eraFilter)  return false;
+      if (teamFilter !== 'all' && p.team !== teamFilter)  return false;
+      if (q && !p.name.toLowerCase().includes(q)) return false;
       return true;
     });
-  }, [pool, query, eraFilter]);
+  }, [pool, query, eraFilter, teamFilter]);
 
   return (
     <div className={styles.picker}>
@@ -80,19 +99,29 @@ function PlayerPicker({ slot, onPick, onCancel }) {
       <div className={styles.pickerFilters}>
         <input
           className={styles.pickerSearch}
-          placeholder="Search player or team…"
+          placeholder="Search player…"
           value={query}
           onChange={e => setQuery(e.target.value)}
           autoFocus
         />
-        <select
-          className={styles.pickerEraSelect}
-          value={eraFilter}
-          onChange={e => setEraFilter(e.target.value)}
-        >
-          <option value="all">All eras</option>
-          {ERAS.map(e => <option key={e} value={e}>{e}</option>)}
-        </select>
+        <div className={styles.pickerSelectRow}>
+          <select
+            className={styles.pickerEraSelect}
+            value={eraFilter}
+            onChange={e => handleEraChange(e.target.value)}
+          >
+            <option value="all">All eras</option>
+            {ERAS.map(e => <option key={e} value={e}>{e}</option>)}
+          </select>
+          <select
+            className={styles.pickerTeamSelect}
+            value={teamFilter}
+            onChange={e => setTeamFilter(e.target.value)}
+          >
+            <option value="all">All teams</option>
+            {teams.map(t => <option key={t} value={t}>{t}</option>)}
+          </select>
+        </div>
       </div>
 
       <div className={styles.pickerCount}>{filtered.length} players</div>

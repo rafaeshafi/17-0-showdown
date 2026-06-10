@@ -421,13 +421,14 @@
 
 .pickerFilters {
   display: flex;
-  gap: 10px;
+  flex-direction: column;
+  gap: 8px;
   padding: 12px 20px;
   flex-shrink: 0;
 }
 
 .pickerSearch {
-  flex: 1;
+  width: 100%;
   background: rgba(255,255,255,0.06);
   border: 1px solid rgba(255,255,255,0.12);
   border-radius: 8px;
@@ -436,20 +437,28 @@
   padding: 10px 12px;
   outline: none;
   transition: border-color 0.15s;
+  box-sizing: border-box;
 }
 
 .pickerSearch:focus { border-color: #e31837; }
 
-.pickerEraSelect {
+.pickerSelectRow {
+  display: flex;
+  gap: 8px;
+}
+
+.pickerEraSelect,
+.pickerTeamSelect {
+  flex: 1;
+  min-width: 0;
   background: rgba(255,255,255,0.06);
   border: 1px solid rgba(255,255,255,0.12);
   border-radius: 8px;
   color: #f0f6fc;
   font-size: 13px;
-  padding: 10px 10px;
+  padding: 9px 8px;
   outline: none;
   cursor: pointer;
-  min-width: 100px;
 }
 
 .pickerCount {
