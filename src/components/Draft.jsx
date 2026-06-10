@@ -7,6 +7,7 @@ import { NFL_SQUADS_1990s } from '../data/players-1990s.js';
 import { NFL_SQUADS_2000s } from '../data/players-2000s.js';
 import { NFL_SQUADS_2010s } from '../data/players-2010s.js';
 import { NFL_SQUADS_2020s } from '../data/players-2020s.js';
+import { PLAYER_STATS } from '../data/player-stats.js';
 import { simulateSeason } from '../utils/simulate.js'; // kept as sync fallback
 import { teamLogoUrl } from '../utils/logos.js';
 import Field from './Field.jsx';
@@ -100,24 +101,27 @@ function pickRandomSquad(pool, exclude = []) {
 
 function roundToHalf(n) { return Math.round(n * 2) / 2; }
 
-function getPlayerStats(player) {
+function getPlayerStats(player, teamName = '', era = '') {
+  const key = `${player.name}|${teamName}|${era}`;
+  const real = PLAYER_STATS[key];
+  if (real) return { stats: real, real: true };
   const ovr = player.overall;
   const t  = Math.max(0, Math.min(1, (ovr - 75) / 24));
   const i  = (a, b) => Math.round(a + (b - a) * t);
   const f  = (a, b) => +(a + (b - a) * t).toFixed(1);
   const rh = (a, b) => roundToHalf(a + (b - a) * t);
   switch (player.positions[0]) {
-    case 'QB': return [{l:'YDS',v:i(2600,4800)},{l:'TD',v:i(15,40)},{l:'INT',v:i(16,4)},{l:'RTG',v:f(76,117)}];
-    case 'RB': return [{l:'CAR',v:i(120,310)},{l:'YDS',v:i(480,1580)},{l:'TD',v:i(3,15)},{l:'AVG',v:f(3.2,5.4)}];
-    case 'WR': return [{l:'REC',v:i(30,108)},{l:'YDS',v:i(380,1540)},{l:'TD',v:i(2,14)}];
-    case 'TE': return [{l:'REC',v:i(25,88)},{l:'YDS',v:i(250,1080)},{l:'TD',v:i(2,12)}];
-    case 'OL': return [{l:'GMS',v:i(10,17)},{l:'SNPS',v:i(680,1080)}];
-    case 'DL': return [{l:'SACKS',v:rh(2,15.5)},{l:'TKL',v:i(22,70)},{l:'TFL',v:i(4,22)}];
-    case 'LB': return [{l:'TKL',v:i(55,142)},{l:'SACKS',v:rh(0.5,9)},{l:'INT',v:i(0,5)}];
-    case 'CB': return [{l:'INT',v:i(0,8)},{l:'PBU',v:i(4,21)},{l:'TKL',v:i(30,78)}];
-    case 'S':  return [{l:'TKL',v:i(50,128)},{l:'INT',v:i(0,7)},{l:'PBU',v:i(3,16)}];
-    case 'K':  return [{l:'FG%',v:`${i(70,96)}%`},{l:'LNG',v:i(42,62)},{l:'PTS',v:i(60,142)}];
-    default:   return [];
+    case 'QB': return { stats: [{l:'YDS',v:i(2600,4800)},{l:'TD',v:i(15,40)},{l:'INT',v:i(16,4)},{l:'RTG',v:f(76,117)}], real: false };
+    case 'RB': return { stats: [{l:'CAR',v:i(120,310)},{l:'YDS',v:i(480,1580)},{l:'TD',v:i(3,15)},{l:'AVG',v:f(3.2,5.4)}], real: false };
+    case 'WR': return { stats: [{l:'REC',v:i(30,108)},{l:'YDS',v:i(380,1540)},{l:'TD',v:i(2,14)}], real: false };
+    case 'TE': return { stats: [{l:'REC',v:i(25,88)},{l:'YDS',v:i(250,1080)},{l:'TD',v:i(2,12)}], real: false };
+    case 'OL': return { stats: [{l:'GMS',v:i(10,17)},{l:'SNPS',v:i(680,1080)}], real: false };
+    case 'DL': return { stats: [{l:'SACKS',v:rh(2,15.5)},{l:'TKL',v:i(22,70)},{l:'TFL',v:i(4,22)}], real: false };
+    case 'LB': return { stats: [{l:'TKL',v:i(55,142)},{l:'SACKS',v:rh(0.5,9)},{l:'INT',v:i(0,5)}], real: false };
+    case 'CB': return { stats: [{l:'INT',v:i(0,8)},{l:'PBU',v:i(4,21)},{l:'TKL',v:i(30,78)}], real: false };
+    case 'S':  return { stats: [{l:'TKL',v:i(50,128)},{l:'INT',v:i(0,7)},{l:'PBU',v:i(3,16)}], real: false };
+    case 'K':  return { stats: [{l:'FG%',v:`${i(70,96)}%`},{l:'LNG',v:i(42,62)},{l:'PTS',v:i(60,142)}], real: false };
+    default:   return { stats: [], real: false };
   }
 }
 
@@ -476,7 +480,7 @@ export default function Draft({ config, slots, roster, setRoster, rerollsLeft, s
             ) : (
               <div className={styles.playerList}>
                 {displayPlayers.map((player, i) => {
-                    const stats = getPlayerStats(player);
+                    const { stats, real: isRealStats } = getPlayerStats(player, squad.team, squad.era);
                     return (
                       <button
                         key={player.name + i}
@@ -491,7 +495,7 @@ export default function Draft({ config, slots, roster, setRoster, rerollsLeft, s
                           <span className={styles.playerName}>{player.name}</span>
                           {stats.length > 0 && (
                             <div className={styles.playerStats}>
-                              <span className={styles.statEst}>est.</span>
+                              {!isRealStats && <span className={styles.statEst}>est.</span>}
                               {stats.map(s => (
                                 <span key={s.l} className={styles.statPill}>
                                   <span className={styles.statLabel}>{s.l}</span>
