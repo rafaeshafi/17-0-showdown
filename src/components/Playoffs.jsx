@@ -546,6 +546,33 @@ export default function Playoffs({ results, roster, slots, config, onRestart, on
           {lastGame && <BoxScore game={lastGame} />}
         </div>
 
+        {/* Full playoff run summary — shown once the run ends */}
+        {endPhase && Object.keys(roundResults).length > 0 && (
+          <div className={styles.runSummary}>
+            <h3 className={styles.runSummaryTitle}>📋 Full Playoff Run</h3>
+            {hasBye && (
+              <div className={styles.runRow}>
+                <span className={styles.runRound}>🏆 Wild Card</span>
+                <span className={styles.runBye}>First-Round Bye</span>
+              </div>
+            )}
+            {ROUND_DEFS
+              .filter(r => !(hasBye && r.key === 'wildcard'))
+              .map(r => {
+                const g = roundResults[r.key];
+                if (!g) return null;
+                return (
+                  <div key={r.key} className={`${styles.runRow} ${g.result === 'W' ? styles.runW : styles.runL}`}>
+                    <span className={styles.runRound}>{r.emoji} {r.label}</span>
+                    <span className={styles.runOpp}>vs {g.opponent}</span>
+                    <span className={styles.runScore}>{g.teamScore}–{g.oppScore}</span>
+                    <span className={styles.runResult}>{g.result === 'W' ? '✅' : '❌'}</span>
+                  </div>
+                );
+              })}
+          </div>
+        )}
+
         {/* Eliminated */}
         {endPhase === 'eliminated' && (
           <div className={styles.endCard}>

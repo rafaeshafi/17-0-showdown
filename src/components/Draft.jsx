@@ -491,6 +491,7 @@ export default function Draft({ config, slots, roster, setRoster, rerollsLeft, s
                           <span className={styles.playerName}>{player.name}</span>
                           {stats.length > 0 && (
                             <div className={styles.playerStats}>
+                              <span className={styles.statEst}>est.</span>
                               {stats.map(s => (
                                 <span key={s.l} className={styles.statPill}>
                                   <span className={styles.statLabel}>{s.l}</span>
