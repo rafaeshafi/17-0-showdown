@@ -101,6 +101,24 @@ function pickRandomSquad(pool, exclude = []) {
 
 function roundToHalf(n) { return Math.round(n * 2) / 2; }
 
+// Derive a display OVR from real stats so the badge is consistent with the pills.
+// Only called when real stats exist. Returns null for non-skill positions.
+function statsToOvr(stats, pos) {
+  const get = (l) => { const s = stats.find(x => x.l === l); return s ? +s.v : 0; };
+  const clamp = (n) => Math.min(99, Math.max(72, Math.round(n)));
+  switch (pos) {
+    case 'QB': { const rtg = get('RTG'), yds = get('YDS'), td = get('TD');
+      return clamp(rtg * 0.6 + yds / 400 + td * 0.2 + 10); }
+    case 'RB': { const yds = get('YDS'), td = get('TD'), avg = get('AVG');
+      return clamp(50 + (yds - 500) / 40 + td * 1.5 + (avg - 4.0) * 4); }
+    case 'WR': { const yds = get('YDS'), td = get('TD'), rec = get('REC');
+      return clamp(yds * 0.032 + td * 0.8 + rec * 0.05 + 40); }
+    case 'TE': { const yds = get('YDS'), td = get('TD'), rec = get('REC');
+      return clamp(yds * 0.038 + td * 1.5 + rec * 0.05 + 42); }
+    default: return null;
+  }
+}
+
 function getPlayerStats(player, teamName = '', era = '') {
   const key = `${player.name}|${teamName}|${era}`;
   const real = PLAYER_STATS[key];
@@ -481,6 +499,9 @@ export default function Draft({ config, slots, roster, setRoster, rerollsLeft, s
               <div className={styles.playerList}>
                 {displayPlayers.map((player, i) => {
                     const { stats, real: isRealStats } = getPlayerStats(player, squad.team, squad.era);
+                    const displayOvr = isRealStats
+                      ? (statsToOvr(stats, player.positions[0]) ?? player.overall)
+                      : player.overall;
                     return (
                       <button
                         key={player.name + i}
@@ -488,8 +509,8 @@ export default function Draft({ config, slots, roster, setRoster, rerollsLeft, s
                         onClick={() => handlePickPlayer(player)}
                         style={{ animationDelay: `${i * 0.045}s` }}
                       >
-                        <div className={styles.playerOvr} style={{ background: showRatings ? ovrColor(player.overall) : '#4b5563' }}>
-                          {showRatings ? player.overall : '?'}
+                        <div className={styles.playerOvr} style={{ background: showRatings ? ovrColor(displayOvr) : '#4b5563' }}>
+                          {showRatings ? displayOvr : '?'}
                         </div>
                         <div className={styles.playerInfo}>
                           <span className={styles.playerName}>{player.name}</span>
