@@ -20,32 +20,93 @@
     <meta property="og:site_name"    content="17-0 Showdown" />
     <meta property="og:title"        content="17-0 Game | Build The Greatest NFL Roster" />
     <meta property="og:description"  content="Can you go 17-0? Draft all-time NFL greats across the 1970s, 80s, 90s, 2000s, 2010s, and today. Spin, draft, simulate. Free NFL perfect season game." />
-    <meta property="og:image"        content="https://17-0-showdown.com/og-image.svg" />
+    <meta property="og:image"        content="https://17-0-showdown.com/og-image.png" />
     <meta property="og:image:width"  content="1200" />
     <meta property="og:image:height" content="630" />
-    <meta property="og:image:type"   content="image/svg+xml" />
+    <meta property="og:image:type"   content="image/png" />
 
     <!-- Twitter / X Card -->
     <meta name="twitter:card"        content="summary_large_image" />
     <meta name="twitter:title"       content="17-0 Game | Build The Greatest NFL Roster" />
     <meta name="twitter:description" content="Can you go 17-0? Draft all-time NFL greats across every era. Free perfect season simulator." />
-    <meta name="twitter:image"       content="https://17-0-showdown.com/og-image.svg" />
+    <meta name="twitter:image"       content="https://17-0-showdown.com/og-image.png" />
 
-    <!-- Structured Data -->
+    <!-- Structured Data — WebApplication -->
     <script type="application/ld+json">
     {
       "@context": "https://schema.org",
       "@type": "WebApplication",
       "name": "17-0 Showdown",
       "url": "https://17-0-showdown.com/",
-      "description": "Draft the greatest NFL roster of all time across every era and simulate a perfect 17-0 season.",
+      "description": "Draft the greatest NFL roster of all time across every era — 1970s through present — and simulate a perfect 17-0 season. Free NFL game.",
       "applicationCategory": "Game",
+      "applicationSubCategory": "Sports Game",
       "operatingSystem": "Web",
+      "browserRequirements": "Requires JavaScript",
+      "inLanguage": "en",
       "offers": {
         "@type": "Offer",
         "price": "0",
         "priceCurrency": "USD"
-      }
+      },
+      "featureList": [
+        "Draft all-time NFL greats from the 1970s through today",
+        "Over 10,900 NFL players across 455 squads",
+        "6 historical eras: 1970s, 1980s, 1990s, 2000s, 2010s, 2020s",
+        "Simulate a full 17-game NFL season",
+        "Daily Champs Challenge with unique rules each day",
+        "Leaderboard with all-time rankings",
+        "Share your squad as a custom card"
+      ]
+    }
+    </script>
+    <!-- Structured Data — FAQ -->
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "FAQPage",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "What is 17-0 Showdown?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "17-0 Showdown is a free browser game where you draft the greatest NFL roster of all time and simulate a perfect 17-0 season. Choose from over 10,900 players across six historical eras — from 1970s legends to today's stars."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Is 17-0 the NFL game free to play?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Yes, 17-0 Showdown is completely free. No download required — play directly in your browser at 17-0-showdown.com."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "What NFL eras are included in the game?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "The game includes six eras: 1970s, 1980s, 1990s, 2000s, 2010s, and 2020s. You can also play All Eras mode to mix legends from every decade."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "What is the Daily Champs Challenge?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Every day a new challenge drops with unique squad-building rules — things like position limits, overall caps, and era restrictions. Complete it to earn coins and appear on the daily champions board."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "How do you play 17-0?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Pick your era, then spin a wheel to reveal random NFL players. Draft the best squad you can, then simulate a full 17-game season to see if you can go 17-0. Earn a spot on the leaderboard by winning the Super Bowl."
+          }
+        }
+      ]
     }
     </script>
 
@@ -54,5 +115,36 @@
   <body>
     <div id="root"></div>
     <script type="module" src="/src/main.jsx"></script>
+
+    <!-- Static content for search engine crawlers.
+         Hidden visually once the React app mounts via #root:not(:empty) ~ * { display:none }
+         but readable in HTML source before JS executes. -->
+    <noscript>
+      <style>
+        .seo-fallback { font-family: system-ui, sans-serif; max-width: 800px; margin: 40px auto; padding: 0 20px; color: #111; }
+        .seo-fallback h1 { font-size: 2.5rem; margin-bottom: 0.5rem; }
+        .seo-fallback h2 { font-size: 1.4rem; margin-top: 2rem; }
+        .seo-fallback p, .seo-fallback li { font-size: 1rem; line-height: 1.6; }
+      </style>
+      <div class="seo-fallback">
+        <h1>17-0 | Build The Greatest NFL Roster of All Time</h1>
+        <p>Can you go 17-0? Draft all-time NFL greats across every era — 1970s legends through today's stars — and simulate a perfect season. It's the ultimate free NFL draft game.</p>
+        <h2>How to Play</h2>
+        <p>Choose your era, spin the wheel to reveal NFL players, draft your squad, then simulate a full 17-game season. Win the Super Bowl to claim your spot on the leaderboard.</p>
+        <h2>Game Features</h2>
+        <ul>
+          <li>Over 10,900 NFL players across 455 squads</li>
+          <li>6 historical eras: 1970s, 1980s, 1990s, 2000s, 2010s, 2020s</li>
+          <li>All Eras mode — mix legends from every decade</li>
+          <li>Daily Champs Challenge with new rules every day</li>
+          <li>Global leaderboard — compete for the #1 spot</li>
+          <li>Share your squad card after every run</li>
+          <li>Casual and Pro difficulty modes</li>
+          <li>Completely free — no download, no sign-up required</li>
+        </ul>
+        <h2>About the Game</h2>
+        <p>17-0 Showdown is a free browser-based NFL game inspired by the dream of a perfect season. Draft your all-time roster, simulate 17 games, and see if you can achieve the impossible: a flawless 17-0 record culminating in a Super Bowl championship. Play at <a href="https://17-0-showdown.com">17-0-showdown.com</a>.</p>
+      </div>
+    </noscript>
   </body>
 </html>
