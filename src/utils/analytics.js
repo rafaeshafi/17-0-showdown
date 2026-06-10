@@ -232,6 +232,12 @@ export async function getProfileRankings(username) {
 
 // ── Daily Champs Challenge ────────────────────────────────────────────────────
 
+function yesterdayKey(dateKey) {
+  const d = new Date(dateKey + 'T12:00:00');
+  d.setDate(d.getDate() - 1);
+  return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+}
+
 /** Returns true if the signed-in user has already completed today's challenge. */
 export async function hasTodayCompletion(userId, dateKey) {
   const sb = getClient();
@@ -247,9 +253,26 @@ export async function hasTodayCompletion(userId, dateKey) {
   } catch { return false; }
 }
 
+/** Returns true if the user completed yesterday's challenge (streak check). */
+export async function hasYesterdayCompletion(userId, dateKey) {
+  const sb = getClient();
+  if (!sb || !userId) return false;
+  try {
+    const { data } = await sb
+      .from('challenge_completions')
+      .select('id')
+      .eq('user_id', userId)
+      .eq('challenge_date', yesterdayKey(dateKey))
+      .maybeSingle();
+    return !!data;
+  } catch { return false; }
+}
+
 /**
  * Record a Daily Champs completion and award coins.
+ * Doubles coins if the user also completed yesterday (streak bonus).
  * Idempotent — duplicate inserts (unique constraint error) are treated as ok.
+ * Returns { ok, coins, streak }.
  */
 export async function recordChallengeCompletion(userId, dateKey, coins = 500) {
   const sb = getClient();
@@ -261,9 +284,12 @@ export async function recordChallengeCompletion(userId, dateKey, coins = 500) {
     // Unique constraint violation = already completed — not an error
     if (error && !error.message?.includes('unique')) throw error;
     if (!error) {
-      await sb.rpc('award_challenge_coins', { p_user_id: userId, p_coins: coins });
+      const streak = await hasYesterdayCompletion(userId, dateKey);
+      const actualCoins = streak ? coins * 2 : coins;
+      await sb.rpc('award_challenge_coins', { p_user_id: userId, p_coins: actualCoins });
+      return { ok: true, coins: actualCoins, streak };
     }
-    return { ok: true };
+    return { ok: true, coins: 0, streak: false };
   } catch { return { ok: false }; }
 }
 

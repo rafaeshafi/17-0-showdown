@@ -151,6 +151,21 @@
   color: rgba(255,255,255,0.85);
 }
 
+/* ── Streak ── */
+.streakBanner {
+  background: rgba(251, 146, 60, 0.12);
+  border: 1px solid rgba(251, 146, 60, 0.35);
+  border-radius: 10px;
+  padding: 11px 14px;
+  font-size: 13px;
+  font-weight: 600;
+  color: rgba(255,255,255,0.80);
+  text-align: center;
+  line-height: 1.4;
+}
+
+.streakBanner strong { color: #fb923c; }
+
 /* ── Reward ── */
 .reward {
   display: flex;
@@ -167,6 +182,12 @@
 .rewardIcon { font-size: 20px; }
 
 .reward strong { color: #fbbf24; }
+
+.rewardBase {
+  color: rgba(255,255,255,0.38);
+  font-size: 11px;
+  font-weight: 500;
+}
 
 /* ── CTA ── */
 .startBtn {

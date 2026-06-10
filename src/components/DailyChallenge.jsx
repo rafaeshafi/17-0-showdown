@@ -1,21 +1,26 @@
 import { useEffect, useState } from 'react';
 import { useAuth } from '../hooks/useAuth.jsx';
 import { getTodayChallenge } from '../utils/dailyChallenge.js';
-import { hasTodayCompletion } from '../utils/analytics.js';
+import { hasTodayCompletion, hasYesterdayCompletion } from '../utils/analytics.js';
 import styles from './DailyChallenge.module.css';
 
 export default function DailyChallenge({ onStart, onBack, onSignIn }) {
   const { user } = useAuth();
   const [challenge,  setChallenge]  = useState(null);
   const [completed,  setCompleted]  = useState(false);
+  const [hasStreak,  setHasStreak]  = useState(false);
   const [checking,   setChecking]   = useState(true);
 
   useEffect(() => {
     const c = getTodayChallenge();
     setChallenge(c);
     if (user) {
-      hasTodayCompletion(user.id, c.dateKey).then(done => {
+      Promise.all([
+        hasTodayCompletion(user.id, c.dateKey),
+        hasYesterdayCompletion(user.id, c.dateKey),
+      ]).then(([done, streak]) => {
         setCompleted(done);
+        setHasStreak(streak);
         setChecking(false);
       });
     } else {
@@ -72,11 +77,19 @@ export default function DailyChallenge({ onStart, onBack, onSignIn }) {
           </div>
         </div>
 
+        {/* Streak banner */}
+        {hasStreak && !completed && (
+          <div className={styles.streakBanner}>
+            🔥 You completed yesterday's challenge! Win today for a <strong>{(challenge.reward * 2).toLocaleString()} coin</strong> streak bonus.
+          </div>
+        )}
+
         {/* Reward */}
         <div className={styles.reward}>
           <span className={styles.rewardIcon}>🪙</span>
           <span className={styles.rewardText}>
-            Win the Super Bowl = <strong>{challenge.reward.toLocaleString()} coins</strong> added to your profile
+            Win the Super Bowl = <strong>{(hasStreak ? challenge.reward * 2 : challenge.reward).toLocaleString()} coins</strong>
+            {hasStreak && <span className={styles.rewardBase}> (500 + 500 streak)</span>}
           </span>
         </div>
 
