@@ -15,6 +15,8 @@ import landingStyles from './components/Landing.module.css';
 import { AuthProvider } from './hooks/useAuth.jsx';
 import AuthScreen from './components/AuthScreen.jsx';
 import Profile from './components/Profile.jsx';
+import OnlineMatch from './components/OnlineMatch.jsx';
+import VsBot from './components/VsBot.jsx';
 
 /** Catches JS errors anywhere in the tree — prevents the black-screen crash */
 class ErrorBoundary extends Component {
@@ -128,6 +130,9 @@ export default function App() {
     setScreen('profile');
   }
 
+  function goToOnlineMatch() { setScreen('online-match'); }
+  function goToVsBot()      { setScreen('vs-bot'); }
+
   return (
     <ErrorBoundary>
     <AuthProvider>
@@ -162,6 +167,8 @@ export default function App() {
           onProfile={goToProfile}
           onSignIn={() => goToAuth('landing', 'access your profile')}
           onDailyChallenge={() => setScreen('daily-challenge')}
+          onOnlineMatch={goToOnlineMatch}
+          onVsBot={goToVsBot}
         />
       )}
       {screen === 'daily-challenge' && (
@@ -218,6 +225,12 @@ export default function App() {
           isChallenge
           challengeDate={activeChallenge.dateKey}
         />
+      )}
+      {screen === 'online-match' && (
+        <OnlineMatch onBack={() => setScreen('landing')} liveCount={liveCount} />
+      )}
+      {screen === 'vs-bot' && (
+        <VsBot onBack={() => setScreen('landing')} />
       )}
       {screen === 'saved-teams' && <SavedTeams onBack={() => setScreen('landing')} />}
       {screen === 'stats'       && <Stats onBack={() => setScreen('landing')} liveCount={liveCount} />}

@@ -72,7 +72,7 @@ function PlayerTile({ player, slot }) {
     >
       <span className={styles.tilePos}>{slot.label}</span>
       <span className={styles.tileName} style={{ fontSize: nameFz }}>{last}</span>
-      <span className={styles.tileOvr}>{player.overall}</span>
+      <span className={styles.tileOvr}>{player._ovr ?? player.overall}</span>
       {player._year && (
         <span className={styles.tileYear} style={{ color: player._accent || '#ccc' }}>
           '{String(player._year).slice(-2)}
@@ -197,18 +197,21 @@ export default function Results({ results, roster, slots, config, onRestart, onG
           totalPassYds, totalRushYds, chemistry, chemNotes, units } = results;
 
   const cardRef      = useRef(null);
-  const [saving, setSaving]         = useState(false);
-  const [teamSaved, setTeamSaved]   = useState(false);
+  const [saving, setSaving]           = useState(false);
+  const [teamSaved, setTeamSaved]     = useState(false);
+  const [naming, setNaming]           = useState(false);
+  const [teamName, setTeamName]       = useState('');
+  const [expandedGame, setExpandedGame] = useState(null);
 
   const { user } = useAuth();
   const overall = calculateTeamOverall(roster);
 
   async function handleSaveTeam() {
     if (user) {
-      const saved = await saveTeamCloud(user.id, { roster, slots, results, config });
+      const saved = await saveTeamCloud(user.id, { roster, slots, results, config, name: teamName });
       if (saved) setTeamSaved(true);
     } else {
-      saveTeam({ roster, slots, results, config });
+      saveTeam({ roster, slots, results, config, name: teamName });
       setTeamSaved(true);
     }
   }
@@ -367,25 +370,50 @@ export default function Results({ results, roster, slots, config, onRestart, onG
                     </div>
                   );
                 } else {
-                  const g = games[gi++];
+                  const gameIdx = gi++;
+                  const g = games[gameIdx];
                   if (!g) continue;
                   const logoUrl = teamLogoUrl(g.opponent);
+                  const isExpanded = expandedGame === gameIdx;
                   rows.push(
-                    <div key={wk} className={`${styles.gameRow} ${styles['result' + g.result]}`}>
-                      <span className={styles.gameWk}>WK {wk}</span>
-                      <span className={styles.gameResult}>{g.result}</span>
-                      <span className={styles.gameOpp}>
-                        {logoUrl && (
-                          <img
-                            src={logoUrl}
-                            className={styles.gameLogo}
-                            alt=""
-                            onError={e => { e.target.style.display = 'none'; }}
-                          />
-                        )}
-                        {g.home ? '' : '@ '}{g.opponent}
-                      </span>
-                      <span className={styles.gameScore}>{g.teamScore} – {g.oppScore}</span>
+                    <div key={wk}>
+                      <div
+                        className={`${styles.gameRow} ${styles['result' + g.result]} ${styles.gameRowClickable}`}
+                        onClick={() => setExpandedGame(isExpanded ? null : gameIdx)}
+                      >
+                        <span className={styles.gameWk}>WK {wk}</span>
+                        <span className={styles.gameResult}>{g.result}</span>
+                        <span className={styles.gameOpp}>
+                          {logoUrl && (
+                            <img
+                              src={logoUrl}
+                              className={styles.gameLogo}
+                              alt=""
+                              onError={e => { e.target.style.display = 'none'; }}
+                            />
+                          )}
+                          {g.home ? '' : '@ '}{g.opponent}
+                        </span>
+                        <span className={styles.gameScore}>{g.teamScore} – {g.oppScore}</span>
+                        <span className={styles.gameExpand}>{isExpanded ? '▲' : '▼'}</span>
+                      </div>
+                      {isExpanded && (
+                        <div className={styles.gameStatsPanel}>
+                          <div className={styles.gameStatSide}>
+                            <span className={styles.gameStatHead}>YOUR TEAM</span>
+                            <div className={styles.gameStatLine}><span>Pass Yds</span><strong>{g.passYds}</strong></div>
+                            <div className={styles.gameStatLine}><span>Rush Yds</span><strong>{g.rushYds}</strong></div>
+                            <div className={styles.gameStatLine}><span>TDs</span><strong>{g.tds}</strong></div>
+                          </div>
+                          <div className={styles.gameStatDivider} />
+                          <div className={styles.gameStatSide}>
+                            <span className={styles.gameStatHead}>{g.opponent}</span>
+                            <div className={styles.gameStatLine}><span>Pass Yds</span><strong>{g.oppPassYds}</strong></div>
+                            <div className={styles.gameStatLine}><span>Rush Yds</span><strong>{g.oppRushYds}</strong></div>
+                            <div className={styles.gameStatLine}><span>TDs</span><strong>{g.oppTds}</strong></div>
+                          </div>
+                        </div>
+                      )}
                     </div>
                   );
                 }
@@ -451,13 +479,31 @@ export default function Results({ results, roster, slots, config, onRestart, onG
         {/* ── Actions ── */}
         <div className={styles.actions}>
           {!isChallenge && (
-            <button
-              className={`${styles.saveTeamBtn} ${teamSaved ? styles.saveTeamBtnSaved : ''}`}
-              onClick={handleSaveTeam}
-              disabled={teamSaved}
-            >
-              {teamSaved ? '✅ Team Saved' : '💾 Save Team'}
-            </button>
+            teamSaved ? (
+              <button className={`${styles.saveTeamBtn} ${styles.saveTeamBtnSaved}`} disabled>
+                ✅ {teamName.trim() ? `Saved as “${teamName.trim()}”` : 'Team Saved'}
+              </button>
+            ) : naming ? (
+              <div className={styles.saveRow}>
+                <input
+                  className={styles.teamNameInput}
+                  placeholder="Name your squad (optional)"
+                  value={teamName}
+                  maxLength={40}
+                  autoFocus
+                  onChange={e => setTeamName(e.target.value)}
+                  onKeyDown={e => {
+                    if (e.key === 'Enter')  handleSaveTeam();
+                    if (e.key === 'Escape') setNaming(false);
+                  }}
+                />
+                <button className={styles.saveConfirmBtn} onClick={handleSaveTeam}>Save</button>
+              </div>
+            ) : (
+              <button className={styles.saveTeamBtn} onClick={() => setNaming(true)}>
+                💾 Save Team
+              </button>
+            )
           )}
           <button className={styles.restartBtn} onClick={onRestart}>🔄 Try Again</button>
           <p className={styles.shareHint}>Can you go 17&#8209;0?</p>

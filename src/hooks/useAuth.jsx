@@ -102,30 +102,23 @@ export function AuthProvider({ children }) {
   }
 
   /**
-   * Updates profile fields (avatar_id only for now — username is immutable).
-   * Returns { error } on failure, {} on success.
+   * Replaces the cached profile row — used after an RPC (avatar purchase/equip)
+   * returns the updated row, so the UI reflects it without a refetch.
+   * Profile columns are not directly writable by clients; all mutations go
+   * through SECURITY DEFINER functions.
    */
-  async function updateProfile(updates) {
-    if (!supabase) return { error: { message: 'Supabase not configured.' } };
-    if (!user) return { error: { message: 'Not signed in.' } };
-    const { data, error } = await supabase
-      .from('profiles')
-      .update(updates)
-      .eq('id', user.id)
-      .select()
-      .single();
-    if (!error) setProfile(data);
-    return error ? { error } : {};
+  function setProfileRow(row) {
+    if (row) setProfile(row);
   }
 
   return (
-    <AuthContext.Provider value={{ user, profile, loading, signUp, signIn, signOut, updateProfile }}>
+    <AuthContext.Provider value={{ user, profile, loading, signUp, signIn, signOut, setProfileRow }}>
       {children}
     </AuthContext.Provider>
   );
 }
 
-/** Returns { user, profile, loading, signUp, signIn, signOut, updateProfile } */
+/** Returns { user, profile, loading, signUp, signIn, signOut, setProfileRow } */
 export function useAuth() {
   const ctx = useContext(AuthContext);
   if (!ctx) throw new Error('useAuth must be called inside AuthProvider');

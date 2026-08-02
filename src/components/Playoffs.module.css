@@ -640,6 +640,43 @@
   margin-top: 8px;
 }
 
+.saveRow {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  background: rgba(255,255,255,0.05);
+  border: 1px solid var(--border2);
+  border-radius: 100px;
+  padding: 5px 5px 5px 8px;
+}
+
+.teamNameInput {
+  background: none;
+  border: none;
+  color: var(--text);
+  font-family: inherit;
+  font-size: 14px;
+  padding: 8px 10px;
+  width: 190px;
+  outline: none;
+}
+.teamNameInput::placeholder { color: var(--text3); }
+
+.saveConfirmBtn {
+  background: var(--red);
+  color: #fff;
+  border: none;
+  border-radius: 100px;
+  padding: 9px 20px;
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: background 0.15s;
+}
+.saveConfirmBtn:hover { background: var(--red2); }
+
 .saveTeamBtn {
   background: rgba(255,255,255,0.07);
   border: 1px solid rgba(255,255,255,0.14);

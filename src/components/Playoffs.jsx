@@ -88,6 +88,21 @@ const ROUND_DEFS = [
   { key: 'superBowl',  label: 'Super Bowl',         emoji: '🏆' },
 ];
 
+// Deterministic pseudo-random from an integer seed
+function dRand(n) {
+  const x = Math.sin(n) * 10000;
+  return x - Math.floor(x);
+}
+
+// Simulate a CPU-vs-CPU playoff matchup given the two seeds and a base seed
+function simulateCpuMatchup(topSeed, botSeed, baseSeed) {
+  const topAdv = (botSeed - topSeed) * 0.06; // lower seed number = slight edge
+  const topWins  = dRand(baseSeed + 1) < 0.50 + topAdv;
+  const winScore  = 17 + Math.round(dRand(baseSeed + 2) * 21);
+  const lossScore = Math.max(0, Math.round(dRand(baseSeed + 3) * (winScore - 3)));
+  return { topWins, topScore: topWins ? winScore : lossScore, botScore: topWins ? lossScore : winScore };
+}
+
 // ── SVG connector lines ────────────────────────────────────────────────────────
 function BracketLines() {
   const s  = 'rgba(255,255,255,0.18)';
@@ -175,8 +190,8 @@ function ByeRow({ name, record, isUser }) {
 
 // ── Two-team matchup block ─────────────────────────────────────────────────────
 function MatchupBlock({ top, bottom, height, played, userResult, oppResult }) {
-  const topRes    = played ? (top.isUser    ? userResult : oppResult) : null;
-  const bottomRes = played ? (bottom.isUser ? userResult : oppResult) : null;
+  const topRes    = top.result    != null ? top.result    : (played ? (top.isUser ? userResult : oppResult) : null);
+  const bottomRes = bottom.result != null ? bottom.result : (played ? (bottom.isUser ? userResult : oppResult) : null);
   const topScore    = played ? top.score    : null;
   const bottomScore = played ? bottom.score : null;
 
@@ -266,10 +281,13 @@ export default function Playoffs({ results, roster, slots, config, onRestart, on
 
   const [gameSeeds, setGameSeeds]       = useState({});
   const [roundResults, setRoundResults] = useState({});
+  const [cpuResults, setCpuResults]     = useState({});
   const [lastGame, setLastGame]         = useState(null);
   const [endPhase, setEndPhase]         = useState(null); // 'eliminated' | 'champion'
   const [saving, setSaving]             = useState(false);
   const [teamSaved, setTeamSaved]       = useState(false);
+  const [naming, setNaming]             = useState(false);
+  const [teamName, setTeamName]         = useState('');
   const boxRef  = useRef(null);
   const cardRef = useRef(null);
 
@@ -277,10 +295,10 @@ export default function Playoffs({ results, roster, slots, config, onRestart, on
 
   async function handleSaveTeam() {
     if (user) {
-      const saved = await saveTeamCloud(user.id, { roster, slots, results, playoffRun: roundResults });
+      const saved = await saveTeamCloud(user.id, { roster, slots, results, playoffRun: roundResults, name: teamName });
       if (saved) setTeamSaved(true);
     } else {
-      saveTeam({ roster, slots, results, playoffRun: roundResults });
+      saveTeam({ roster, slots, results, playoffRun: roundResults, name: teamName });
       setTeamSaved(true);
     }
   }
@@ -315,6 +333,18 @@ export default function Playoffs({ results, roster, slots, config, onRestart, on
     setGameSeeds(prev => ({ ...prev, [currentRound.key]: s }));
   }, [currentRound?.key]); // eslint-disable-line
 
+  // Seed-1 bye team: simulate all three WC games once the divisional seed is set
+  useEffect(() => {
+    if (!hasBye || !gameSeeds.divisional || cpuResults.wc1) return;
+    const base = gameSeeds.divisional;
+    setCpuResults(prev => ({
+      ...prev,
+      wc1: simulateCpuMatchup(2, 7, base + 7001),
+      wc2: simulateCpuMatchup(3, 6, base + 7002),
+      wc3: simulateCpuMatchup(4, 5, base + 7003),
+    }));
+  }, [gameSeeds.divisional]); // eslint-disable-line
+
   const currentOpponent = currentRound && gameSeeds[currentRound.key]
     ? getPlayoffOpponent(currentRound.key, gameSeeds[currentRound.key])
     : null;
@@ -326,6 +356,28 @@ export default function Playoffs({ results, roster, slots, config, onRestart, on
     const full = { ...g, roundLabel: currentRound.label, roundEmoji: currentRound.emoji };
     setRoundResults(prev => ({ ...prev, [currentRound.key]: full }));
     setLastGame(full);
+
+    // Simulate the non-user games for this round
+    const base = gameSeeds[currentRound.key];
+    if (currentRound.key === 'wildcard') {
+      const WC_PAIRS = { wc1: [2, 7], wc2: [3, 6], wc3: [4, 5] };
+      const newCpu = {};
+      for (const [slot, [s1, s2]] of Object.entries(WC_PAIRS)) {
+        if (slot !== wcSlot) newCpu[slot] = simulateCpuMatchup(s1, s2, base + s1 * 1001 + s2 * 101);
+      }
+      setCpuResults(prev => ({ ...prev, ...newCpu }));
+    } else if (currentRound.key === 'divisional') {
+      const isUserTopGame = userSeed === 1 || wcSlot === 'wc1';
+      if (isUserTopGame) {
+        const s1 = cpuResults.wc2?.topWins ? 3 : 6;
+        const s2 = cpuResults.wc3?.topWins ? 4 : 5;
+        setCpuResults(prev => ({ ...prev, divOther: { topSeed: s1, botSeed: s2, ...simulateCpuMatchup(s1, s2, base + 9001) } }));
+      } else {
+        const s2 = cpuResults.wc1?.topWins ? 2 : 7;
+        setCpuResults(prev => ({ ...prev, divOther: { topSeed: 1, botSeed: s2, ...simulateCpuMatchup(1, s2, base + 9001) } }));
+      }
+    }
+
     if (g.result === 'L') {
       setEndPhase('eliminated');
     } else if (currentRound.key === 'superBowl') {
@@ -346,6 +398,14 @@ export default function Playoffs({ results, roster, slots, config, onRestart, on
     const res        = roundResults.wildcard;
 
     if (!isUserSlot) {
+      const other = cpuResults[slotKey];
+      if (other) {
+        return {
+          top:    { ...seeds[topSeed], score: other.topScore, result: other.topWins ? 'W' : 'L' },
+          bottom: { ...seeds[botSeed], score: other.botScore, result: other.topWins ? 'L' : 'W' },
+          played: true, userResult: null, oppResult: null,
+        };
+      }
       return {
         top: { ...seeds[topSeed] }, bottom: { ...seeds[botSeed] },
         played: false, userResult: null, oppResult: null,
@@ -375,10 +435,52 @@ export default function Playoffs({ results, roster, slots, config, onRestart, on
     const res           = roundResults.divisional;
     const eliminated    = endPhase === 'eliminated' && !roundResults.divisional;
 
-    if (!isUserGame || eliminated) {
+    // User was eliminated before this round
+    if (isUserGame && eliminated) {
       return { top: tbd(), bottom: tbd(), played: false, userResult: null, oppResult: null };
     }
 
+    // CPU game slot
+    if (!isUserGame) {
+      const other = cpuResults.divOther;
+      if (gameNum === 1) {
+        // Div1: Seed 1 vs WC1 winner
+        const wc1r = cpuResults.wc1;
+        const botSd = wc1r ? (wc1r.topWins ? 2 : 7) : null;
+        if (other) {
+          return {
+            top:    { ...seeds[1],              score: other.topScore, result: other.topWins ? 'W' : 'L' },
+            bottom: botSd ? { ...seeds[botSd], score: other.botScore, result: other.topWins ? 'L' : 'W' } : tbd(),
+            played: true, userResult: null, oppResult: null,
+          };
+        }
+        return {
+          top: { ...seeds[1] },
+          bottom: botSd ? { ...seeds[botSd] } : tbd(),
+          played: false, userResult: null, oppResult: null,
+        };
+      } else {
+        // Div2: WC2 winner vs WC3 winner
+        const wc2r = cpuResults.wc2;
+        const wc3r = cpuResults.wc3;
+        const topSd = wc2r ? (wc2r.topWins ? 3 : 6) : null;
+        const botSd = wc3r ? (wc3r.topWins ? 4 : 5) : null;
+        if (other) {
+          return {
+            top:    topSd ? { ...seeds[topSd], score: other.topScore, result: other.topWins ? 'W' : 'L' } : tbd(),
+            bottom: botSd ? { ...seeds[botSd], score: other.botScore, result: other.topWins ? 'L' : 'W' } : tbd(),
+            played: true, userResult: null, oppResult: null,
+          };
+        }
+        return {
+          top: topSd ? { ...seeds[topSd] } : tbd(),
+          bottom: botSd ? { ...seeds[botSd] } : tbd(),
+          played: false, userResult: null, oppResult: null,
+        };
+      }
+    }
+
+    // User's divisional game
     const oppName   = res?.opponent
       ?? (gameSeeds.divisional ? getPlayoffOpponent('divisional', gameSeeds.divisional) : '...');
     const userOnTop = gameNum === 1 ? userSeed === 1 : wcSlot === 'wc2';
@@ -589,13 +691,31 @@ export default function Playoffs({ results, roster, slots, config, onRestart, on
             )}
             <div className={styles.endActions}>
               {!isChallenge && (
-                <button
-                  className={`${styles.saveTeamBtn} ${teamSaved ? styles.saveTeamBtnSaved : ''}`}
-                  onClick={handleSaveTeam}
-                  disabled={teamSaved}
-                >
-                  {teamSaved ? '✅ Team Saved' : '💾 Save Team'}
-                </button>
+                teamSaved ? (
+                  <button className={`${styles.saveTeamBtn} ${styles.saveTeamBtnSaved}`} disabled>
+                    ✅ {teamName.trim() ? `Saved as “${teamName.trim()}”` : 'Team Saved'}
+                  </button>
+                ) : naming ? (
+                  <div className={styles.saveRow}>
+                    <input
+                      className={styles.teamNameInput}
+                      placeholder="Name your squad (optional)"
+                      value={teamName}
+                      maxLength={40}
+                      autoFocus
+                      onChange={e => setTeamName(e.target.value)}
+                      onKeyDown={e => {
+                        if (e.key === 'Enter')  handleSaveTeam();
+                        if (e.key === 'Escape') setNaming(false);
+                      }}
+                    />
+                    <button className={styles.saveConfirmBtn} onClick={handleSaveTeam}>Save</button>
+                  </div>
+                ) : (
+                  <button className={styles.saveTeamBtn} onClick={() => setNaming(true)}>
+                    💾 Save Team
+                  </button>
+                )
               )}
               <button className={styles.restartBtn} onClick={onRestart}>🔄 Try Again</button>
             </div>
@@ -615,13 +735,31 @@ export default function Playoffs({ results, roster, slots, config, onRestart, on
             )}
             <div className={styles.endActions}>
               {!isChallenge && (
-                <button
-                  className={`${styles.saveTeamBtn} ${teamSaved ? styles.saveTeamBtnSaved : ''}`}
-                  onClick={handleSaveTeam}
-                  disabled={teamSaved}
-                >
-                  {teamSaved ? '✅ Team Saved' : '💾 Save Team'}
-                </button>
+                teamSaved ? (
+                  <button className={`${styles.saveTeamBtn} ${styles.saveTeamBtnSaved}`} disabled>
+                    ✅ {teamName.trim() ? `Saved as “${teamName.trim()}”` : 'Team Saved'}
+                  </button>
+                ) : naming ? (
+                  <div className={styles.saveRow}>
+                    <input
+                      className={styles.teamNameInput}
+                      placeholder="Name your squad (optional)"
+                      value={teamName}
+                      maxLength={40}
+                      autoFocus
+                      onChange={e => setTeamName(e.target.value)}
+                      onKeyDown={e => {
+                        if (e.key === 'Enter')  handleSaveTeam();
+                        if (e.key === 'Escape') setNaming(false);
+                      }}
+                    />
+                    <button className={styles.saveConfirmBtn} onClick={handleSaveTeam}>Save</button>
+                  </div>
+                ) : (
+                  <button className={styles.saveTeamBtn} onClick={() => setNaming(true)}>
+                    💾 Save Team
+                  </button>
+                )
               )}
               <button className={styles.restartBtn} onClick={onRestart}>🔄 Play Again</button>
             </div>

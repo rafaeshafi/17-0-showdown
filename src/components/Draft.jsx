@@ -119,9 +119,17 @@ function statsToOvr(stats, pos) {
   }
 }
 
-function getPlayerStats(player, teamName = '', era = '') {
+function getPlayerStats(player, teamName = '', era = '', city = '') {
   const key = `${player.name}|${teamName}|${era}`;
-  const real = PLAYER_STATS[key];
+  let real = PLAYER_STATS[key];
+  // Year-specific squads may use short team names ('Cowboys','2010s') while stats
+  // keys use full-name consolidated form ('Dallas Cowboys','2010s-era'). Try that.
+  if (!real && !era.endsWith('-era')) {
+    const fullTeam = (city && !teamName.toLowerCase().includes(city.toLowerCase()))
+      ? `${city} ${teamName}` : teamName;
+    const altKey = `${player.name}|${fullTeam}|${era}-era`;
+    real = PLAYER_STATS[altKey];
+  }
   if (real) return { stats: real, real: true };
   const ovr = player.overall;
   const t  = Math.max(0, Math.min(1, (ovr - 75) / 24));
@@ -274,6 +282,10 @@ export default function Draft({ config, slots, roster, setRoster, rerollsLeft, s
 
   function handlePickPlayer(player) {
     const valid = getEligibleSlots(player.positions[0], slots, roster);
+    const { stats, real: isRealStats } = getPlayerStats(player, squad?.team ?? '', squad?.era ?? '', squad?.city ?? '');
+    const displayOvr = isRealStats
+      ? (statsToOvr(stats, player.positions[0]) ?? player.overall)
+      : player.overall;
     const enriched = {
       ...player,
       _color:  squad?.color  || '#ffffff',
@@ -281,6 +293,7 @@ export default function Draft({ config, slots, roster, setRoster, rerollsLeft, s
       _year:   squad?.decade || '',
       _team:   squad?.team   || '',   // ← needed for logo lookup
       _era:    squad?.era    ? String(squad.era).replace('-era', '') : '',
+      _ovr:    displayOvr,
     };
     setSelectedPlayer(enriched);
     setEligibleSlots(valid);
@@ -396,7 +409,7 @@ export default function Draft({ config, slots, roster, setRoster, rerollsLeft, s
                 )}
 
                 {player && showRatings && (
-                  <span className={styles.rosterOvr}>{player.overall}</span>
+                  <span className={styles.rosterOvr}>{player._ovr ?? player.overall}</span>
                 )}
               </div>
             );
@@ -498,7 +511,7 @@ export default function Draft({ config, slots, roster, setRoster, rerollsLeft, s
             ) : (
               <div className={styles.playerList}>
                 {displayPlayers.map((player, i) => {
-                    const { stats, real: isRealStats } = getPlayerStats(player, squad.team, squad.era);
+                    const { stats, real: isRealStats } = getPlayerStats(player, squad.team, squad.era, squad.city ?? '');
                     const displayOvr = isRealStats
                       ? (statsToOvr(stats, player.positions[0]) ?? player.overall)
                       : player.overall;
