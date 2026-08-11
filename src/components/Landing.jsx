@@ -4,9 +4,16 @@ import { useAuth } from '../hooks/useAuth.jsx';
 import { getAvatar } from '../data/avatars.js';
 import FeedbackModal from './FeedbackModal.jsx';
 
-export default function Landing({ onStart, onSavedTeams, onStats, onLeaderboard, onProfile, onSignIn, onDailyChallenge }) {
+export default function Landing({ onStart, onSavedTeams, onStats, onLeaderboard, onProfile, onSignIn, onDailyChallenge, onOnlineMatch, onVsBot }) {
   const { user, profile } = useAuth();
-  const [feedbackOpen, setFeedbackOpen] = useState(false);
+  const [feedbackOpen,  setFeedbackOpen]  = useState(false);
+  const [promoVisible,  setPromoVisible]  = useState(() => !localStorage.getItem('om_promo_v1'));
+
+  function dismissPromo() {
+    localStorage.setItem('om_promo_v1', '1');
+    setPromoVisible(false);
+  }
+
   return (
     <div className={styles.page}>
       {/* ── Top-right profile chip ── */}
@@ -50,13 +57,21 @@ export default function Landing({ onStart, onSavedTeams, onStats, onLeaderboard,
           <span className={styles.eraPill}>2020s</span>
         </div>
 
-        <div className={styles.ctaRow}>
+        <div className={styles.ctaGroup}>
           <button className={styles.cta} onClick={onStart}>
             Start New Run &nbsp;→
           </button>
-          <button className={styles.dailyBtn} onClick={onDailyChallenge}>
-            ⚡ Daily Champs
-          </button>
+          <div className={styles.secondaryBtns}>
+            <button className={styles.dailyBtn} onClick={onDailyChallenge}>
+              ⚡ Daily Champs
+            </button>
+            <button className={styles.onlineBtn} onClick={onOnlineMatch}>
+              🌐 Online Match
+            </button>
+            <button className={styles.botBtn} onClick={onVsBot}>
+              🤖 vs Bot
+            </button>
+          </div>
         </div>
 
         <div className={styles.navLinks}>
@@ -73,7 +88,7 @@ export default function Landing({ onStart, onSavedTeams, onStats, onLeaderboard,
           </div>
           <div className={styles.statDivider} />
           <div className={styles.stat}>
-            <strong>10,900+</strong>
+            <strong>70k+</strong>
             <span>Players</span>
           </div>
           <div className={styles.statDivider} />
@@ -87,13 +102,48 @@ export default function Landing({ onStart, onSavedTeams, onStats, onLeaderboard,
             <span>Games</span>
           </div>
         </div>
+
+        <div className={styles.moreGames}>
+          <div className={styles.moreGamesLabel}>MORE GAMES</div>
+          <a
+            className={styles.gameCard}
+            href="https://world-cup-draft-self.vercel.app/"
+            target="_blank"
+            rel="noreferrer"
+          >
+            <span className={styles.gameCardEmoji}>⚽</span>
+            <div className={styles.gameCardText}>
+              <span className={styles.gameCardTitle}>8-0</span>
+              <span className={styles.gameCardSub}>WORLD CUP SHOWDOWN</span>
+            </div>
+            <span className={styles.gameCardArrow}>→</span>
+          </a>
+        </div>
       </div>
 
       {feedbackOpen && <FeedbackModal onClose={() => setFeedbackOpen(false)} />}
 
-      <footer className={styles.footer}>
-        <p>Inspired by <a href="https://38-0.app" target="_blank" rel="noreferrer">38-0.app</a> &amp; <a href="https://82-0.com" target="_blank" rel="noreferrer">82-0.com</a></p>
-      </footer>
+      {/* ── Online Match promo toast ── */}
+      {promoVisible && (
+        <div className={styles.promo}>
+          <button className={styles.promoDismiss} onClick={dismissPromo} aria-label="Dismiss">×</button>
+          <div className={styles.promoNew}>NEW</div>
+          <div className={styles.promoTitle}>🌐 Online Match is live!</div>
+          <p className={styles.promoBody}>
+            Challenge a real opponent head-to-head. Both pick a team, then watch a live 7-game series play out. Try it and let us know what you think!
+          </p>
+          <div className={styles.promoBtns}>
+            <button className={styles.promoPlayBtn} onClick={() => { dismissPromo(); onOnlineMatch?.(); }}>
+              Play Online →
+            </button>
+            <button className={styles.promoFeedbackBtn} onClick={() => { dismissPromo(); setFeedbackOpen(true); }}>
+              💬 Give Feedback
+            </button>
+          </div>
+        </div>
+      )}
+
+      <footer className={styles.footer} />
     </div>
   );
 }

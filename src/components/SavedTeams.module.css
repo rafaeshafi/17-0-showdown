@@ -124,6 +124,20 @@
   min-width: 0;
 }
 
+.nameInput {
+  background: rgba(255,255,255,0.06);
+  border: 1px solid var(--border2);
+  border-radius: 6px;
+  color: var(--text);
+  font-family: inherit;
+  font-size: 15px;
+  font-weight: 700;
+  padding: 3px 8px;
+  width: 100%;
+  outline: none;
+}
+.nameInput::placeholder { color: var(--text3); font-weight: 500; }
+
 .cardTitle {
   font-size: 15px;
   font-weight: 700;
@@ -175,6 +189,18 @@
   transition: background 0.15s;
 }
 .viewBtn:hover { background: rgba(255,255,255,0.12); }
+
+.renameBtn {
+  background: none;
+  border: 1px solid rgba(255,255,255,0.08);
+  color: var(--text3, #94a3b8);
+  border-radius: 8px;
+  padding: 8px 12px;
+  font-size: 13px;
+  cursor: pointer;
+  transition: background 0.15s, border-color 0.15s;
+}
+.renameBtn:hover { background: rgba(255,255,255,0.08); border-color: var(--border2); }
 
 .deleteBtn {
   background: none;

@@ -215,8 +215,8 @@ export default function Leaderboard({ onBack, onProfile }) {
                       )}
                     </td>
                     <td className={styles.tdRec}>{rec}</td>
-                    <td className={styles.tdOvr} style={{ color: e.blind ? '#4b5563' : ovrColor(e.ovr) }}>
-                      {e.blind ? '?' : e.ovr}
+                    <td className={styles.tdOvr} style={{ color: ovrColor(e.ovr) }}>
+                      {e.ovr}
                     </td>
                     <td className={styles.tdMode}>
                       {e.mode === 'pro' ? 'Pro' : 'Casual'}

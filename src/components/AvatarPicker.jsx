@@ -1,7 +1,8 @@
-import { AVATARS } from '../data/avatars.js';
+import { FREE_AVATARS } from '../data/avatars.js';
 
 /**
- * Grid of preset avatars. Calls onChange(avatarId) when one is selected.
+ * Grid of starter avatars. Calls onChange(avatarId) when one is selected.
+ * Premium avatars are unlocked later in the Locker Room, not at signup.
  * Props: value (current avatar_id), onChange (fn)
  */
 export default function AvatarPicker({ value, onChange }) {
@@ -9,7 +10,7 @@ export default function AvatarPicker({ value, onChange }) {
     <div style={{
       display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: 8,
     }}>
-      {AVATARS.map(av => (
+      {FREE_AVATARS.map(av => (
         <button
           key={av.id}
           type="button"

@@ -351,7 +351,7 @@ function snapToNFL(s) {
   return Math.min(56,s);
 }
 
-function simulateGame(units,opp,chem,seed) {
+export function simulateGame(units,opp,chem,seed) {
   const r=(n)=>seeded(seed+n*97);
   const home=opp.home?2.5:0;
   const passAdv=units.passOff+chem*0.55+home-opp.passDef;

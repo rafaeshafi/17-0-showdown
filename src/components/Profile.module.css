@@ -132,6 +132,7 @@
 }
 
 .teamRecord { font-size: 13px; font-weight: 700; }
+.teamName   { color: #f0f6fc; font-weight: 600; margin-left: 6px; }
 .teamMeta   { font-size: 11px; color: #8b949e; }
 .teamDate   { font-size: 11px; color: #8b949e; }
 
@@ -197,6 +198,128 @@
   letter-spacing: 0.06em;
   text-transform: uppercase;
   margin-top: 4px;
+}
+
+/* ── Locker Room ── */
+.shopIntro {
+  font-size: 11px;
+  color: #8b949e;
+  line-height: 1.5;
+  margin: -4px 0 10px;
+}
+
+.avatarGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(72px, 1fr));
+  gap: 8px;
+}
+
+.avatarTile {
+  background: #1e293b;
+  border: 2px solid rgba(255,255,255,0.07);
+  border-radius: 10px;
+  padding: 10px 4px 8px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 5px;
+  cursor: pointer;
+  color: inherit;
+  font-family: inherit;
+  transition: border-color 0.15s, background 0.15s, transform 0.1s;
+}
+
+.avatarTile:hover:not(:disabled) { transform: translateY(-1px); }
+.avatarTile:disabled { cursor: default; }
+
+.avatarTileEmoji {
+  font-size: 26px;
+  line-height: 1;
+}
+
+.avatarTileTag {
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  color: #8b949e;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+/* Currently worn */
+.avatarTileEquipped {
+  border-color: #e31837;
+  background: rgba(227,24,55,0.12);
+}
+.avatarTileEquipped .avatarTileTag { color: #e31837; }
+
+/* Locked but within budget */
+.avatarTileAffordable { border-color: rgba(251,191,36,0.35); }
+.avatarTileAffordable .avatarTileTag { color: #fbbf24; }
+
+/* Locked and out of reach */
+.avatarTileLocked { opacity: 0.45; }
+
+/* Armed for purchase */
+.avatarTilePending {
+  border-color: #fbbf24;
+  background: rgba(251,191,36,0.12);
+}
+
+.buyBar {
+  margin-top: 10px;
+  background: #1e293b;
+  border: 1px solid rgba(251,191,36,0.25);
+  border-radius: 10px;
+  padding: 10px 12px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.buyBarText { font-size: 13px; }
+
+.buyBarActions {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+
+.buyCancel {
+  background: none;
+  border: none;
+  color: #8b949e;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+  padding: 8px 4px;
+}
+.buyCancel:hover { color: #f0f6fc; }
+
+.buyConfirm {
+  background: #fbbf24;
+  color: #0d1117;
+  border: none;
+  border-radius: 8px;
+  padding: 8px 14px;
+  font-size: 12px;
+  font-weight: 800;
+  cursor: pointer;
+  font-family: inherit;
+}
+.buyConfirm:hover:not(:disabled) { background: #fcd34d; }
+.buyConfirm:disabled {
+  background: rgba(255,255,255,0.08);
+  color: #8b949e;
+  cursor: default;
+}
+
+.shopError {
+  font-size: 12px;
+  color: #ef4444;
+  margin-top: 8px;
 }
 
 .loading {

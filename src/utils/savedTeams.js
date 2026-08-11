@@ -17,7 +17,7 @@ export function getSavedTeams() {
   }
 }
 
-export function saveTeam({ roster, slots, results, config, playoffRun = null }) {
+export function saveTeam({ roster, slots, results, config, playoffRun = null, name = '' }) {
   const teams = getSavedTeams();
   const wins   = results?.wins   ?? 0;
   const losses = results?.losses ?? 0;
@@ -26,6 +26,7 @@ export function saveTeam({ roster, slots, results, config, playoffRun = null }) 
   const entry = {
     id:           uid(),
     savedAt:      new Date().toISOString(),
+    name:         name.trim() || null,
     wins,
     losses,
     ties,
@@ -44,6 +45,14 @@ export function saveTeam({ roster, slots, results, config, playoffRun = null }) 
   const updated = [entry, ...teams].slice(0, MAX_SAVED);
   localStorage.setItem(STORAGE_KEY, JSON.stringify(updated));
   return entry;
+}
+
+/** Renames a saved team. Empty name clears it back to the auto title. */
+export function renameSavedTeam(id, name) {
+  const updated = getSavedTeams().map(t =>
+    t.id === id ? { ...t, name: name.trim() || null } : t
+  );
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(updated));
 }
 
 export function deleteSavedTeam(id) {

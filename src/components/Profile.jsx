@@ -1,8 +1,9 @@
 import { useEffect, useState } from 'react';
 import { useAuth } from '../hooks/useAuth.jsx';
-import { getAvatar } from '../data/avatars.js';
+import { AVATARS, getAvatar, ownsAvatar } from '../data/avatars.js';
 import { getCloudSavedTeams } from '../utils/savedTeamsCloud.js';
 import { getProfileRankings } from '../utils/analytics.js';
+import { purchaseAvatar, equipAvatar } from '../utils/shop.js';
 import { supabase } from '../utils/supabase.js';
 import styles from './Profile.module.css';
 
@@ -26,13 +27,16 @@ function formatDate(iso) {
  *   onAuth    — (label) => navigate to auth screen (used if accessing own profile while logged out)
  */
 export default function Profile({ username, onBack, onAuth }) {
-  const { user, profile: ownProfile, signOut } = useAuth();
+  const { user, profile: ownProfile, signOut, setProfileRow } = useAuth();
 
   const [profileData, setProfileData] = useState(null);
   const [savedTeams,  setSavedTeams]  = useState([]);
   const [rankings,    setRankings]    = useState([]);
   const [loading,     setLoading]     = useState(true);
   const [showAll,     setShowAll]     = useState(false);
+  const [pendingBuy,  setPendingBuy]  = useState(null);  // avatar awaiting purchase confirm
+  const [shopBusy,    setShopBusy]    = useState(false);
+  const [shopError,   setShopError]   = useState('');
 
   // Determine if this is the signed-in user's own profile
   const isOwn = !username || (ownProfile && ownProfile.username === username);
@@ -74,6 +78,39 @@ export default function Profile({ username, onBack, onAuth }) {
   async function handleSignOut() {
     await signOut();
     onBack?.();
+  }
+
+  /** Applies a profile row returned by a shop RPC to both local and auth state. */
+  function applyProfile(row) {
+    setProfileData(row);
+    setProfileRow(row);
+  }
+
+  /** Owned/free → equip immediately. Locked → arm the confirm step. */
+  async function handleAvatarClick(av) {
+    if (shopBusy || av.id === profileData.avatar_id) return;
+    setShopError('');
+
+    if (!ownsAvatar(av, profileData)) {
+      setPendingBuy(pendingBuy?.id === av.id ? null : av);
+      return;
+    }
+
+    setPendingBuy(null);
+    setShopBusy(true);
+    const { profile: row, error } = await equipAvatar(av.id);
+    if (error) setShopError(error); else applyProfile(row);
+    setShopBusy(false);
+  }
+
+  async function handleConfirmBuy() {
+    if (!pendingBuy || shopBusy) return;
+    setShopBusy(true);
+    setShopError('');
+    const { profile: row, error } = await purchaseAvatar(pendingBuy.id);
+    if (error) setShopError(error);
+    else { applyProfile(row); setPendingBuy(null); }
+    setShopBusy(false);
   }
 
   if (loading) {
@@ -179,7 +216,7 @@ export default function Profile({ username, onBack, onAuth }) {
             <div className={styles.champsValue} style={{ color: '#fbbf24' }}>
               🪙 {(profileData.coins ?? 0).toLocaleString()}
             </div>
-            <div className={styles.champsLabel}>Coins Earned</div>
+            <div className={styles.champsLabel}>Coin Balance</div>
           </div>
           <div className={styles.champsDivider} />
           <div className={styles.champsItem}>
@@ -190,6 +227,73 @@ export default function Profile({ username, onBack, onAuth }) {
           </div>
         </div>
       </div>
+
+      {/* Locker Room — avatar shop (owner only) */}
+      {isOwn && user && (
+        <div className={styles.section}>
+          <div className={styles.sectionLabel}>🏪 Locker Room</div>
+          <p className={styles.shopIntro}>
+            Spend coins on an avatar — it shows on your profile and everywhere you play.
+            Earn more by winning Daily Challenges (500, or 1,000 on a streak) and Online Matches (300).
+          </p>
+
+          <div className={styles.avatarGrid}>
+            {AVATARS.map(av => {
+              const owned    = ownsAvatar(av, profileData);
+              const equipped = av.id === profileData.avatar_id;
+              const affordable = (profileData.coins ?? 0) >= av.cost;
+              const cls = [
+                styles.avatarTile,
+                equipped                      ? styles.avatarTileEquipped : '',
+                !owned && affordable          ? styles.avatarTileAffordable : '',
+                !owned && !affordable         ? styles.avatarTileLocked : '',
+                pendingBuy?.id === av.id      ? styles.avatarTilePending : '',
+              ].filter(Boolean).join(' ');
+
+              return (
+                <button
+                  key={av.id}
+                  className={cls}
+                  onClick={() => handleAvatarClick(av)}
+                  disabled={shopBusy}
+                  title={av.label}
+                >
+                  <span className={styles.avatarTileEmoji}>{av.emoji}</span>
+                  <span className={styles.avatarTileTag}>
+                    {equipped ? 'Equipped' : owned ? 'Owned' : `🪙 ${av.cost.toLocaleString()}`}
+                  </span>
+                </button>
+              );
+            })}
+          </div>
+
+          {pendingBuy && (
+            <div className={styles.buyBar}>
+              <span className={styles.buyBarText}>
+                {pendingBuy.emoji} <strong>{pendingBuy.label}</strong> — 🪙 {pendingBuy.cost.toLocaleString()}
+              </span>
+              <div className={styles.buyBarActions}>
+                <button className={styles.buyCancel} onClick={() => setPendingBuy(null)} disabled={shopBusy}>
+                  Cancel
+                </button>
+                <button
+                  className={styles.buyConfirm}
+                  onClick={handleConfirmBuy}
+                  disabled={shopBusy || (profileData.coins ?? 0) < pendingBuy.cost}
+                >
+                  {shopBusy
+                    ? 'Buying…'
+                    : (profileData.coins ?? 0) < pendingBuy.cost
+                      ? `Need ${(pendingBuy.cost - (profileData.coins ?? 0)).toLocaleString()} more`
+                      : 'Buy & Equip'}
+                </button>
+              </div>
+            </div>
+          )}
+
+          {shopError && <p className={styles.shopError}>{shopError}</p>}
+        </div>
+      )}
 
       {/* Rankings */}
       {rankings.length > 0 && (
@@ -224,6 +328,7 @@ export default function Profile({ username, onBack, onAuth }) {
                   <div>
                     <div className={styles.teamRecord} style={{ color }}>
                       {record} {t.won_super_bowl ? '🏆' : t.made_playoffs ? '🏈' : ''}
+                      {t.name && <span className={styles.teamName}>{t.name}</span>}
                     </div>
                     <div className={styles.teamMeta}>
                       {t.mode === 'pro' ? 'Pro' : 'Casual'} · OVR {t.ovr}

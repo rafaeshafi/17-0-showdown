@@ -215,13 +215,66 @@
 
 .gameRow {
   display: grid;
-  grid-template-columns: 48px 32px 1fr auto;
+  grid-template-columns: 48px 32px 1fr auto 16px;
   align-items: center;
   gap: 12px;
   padding: 10px 14px;
   border-radius: 8px;
   background: var(--card);
   font-size: 14px;
+}
+
+.gameRowClickable {
+  cursor: pointer;
+  user-select: none;
+}
+.gameRowClickable:hover { background: var(--bg2); }
+
+.gameExpand {
+  font-size: 9px;
+  color: var(--text3);
+  text-align: center;
+}
+
+.gameStatsPanel {
+  display: flex;
+  gap: 0;
+  background: var(--bg2);
+  border-radius: 0 0 8px 8px;
+  border: 1px solid var(--border2);
+  border-top: none;
+  overflow: hidden;
+}
+
+.gameStatSide {
+  flex: 1;
+  padding: 10px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.gameStatHead {
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.07em;
+  color: var(--text3);
+  text-transform: uppercase;
+  margin-bottom: 4px;
+}
+
+.gameStatLine {
+  display: flex;
+  justify-content: space-between;
+  font-size: 12px;
+}
+.gameStatLine span { color: var(--text3); }
+.gameStatLine strong { color: var(--text); font-weight: 700; }
+
+.gameStatDivider {
+  width: 1px;
+  background: var(--border2);
+  flex-shrink: 0;
 }
 
 .resultW { border-left: 3px solid #22c55e; }
@@ -529,6 +582,43 @@
   gap: 12px;
   padding-bottom: 40px;
 }
+
+.saveRow {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  background: rgba(255,255,255,0.05);
+  border: 1px solid var(--border2);
+  border-radius: 100px;
+  padding: 5px 5px 5px 8px;
+}
+
+.teamNameInput {
+  background: none;
+  border: none;
+  color: var(--text);
+  font-family: inherit;
+  font-size: 14px;
+  padding: 8px 10px;
+  width: 190px;
+  outline: none;
+}
+.teamNameInput::placeholder { color: var(--text3); }
+
+.saveConfirmBtn {
+  background: var(--red);
+  color: #fff;
+  border: none;
+  border-radius: 100px;
+  padding: 9px 20px;
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: background 0.15s;
+}
+.saveConfirmBtn:hover { background: var(--red2); }
 
 .saveTeamBtn {
   background: rgba(255,255,255,0.07);

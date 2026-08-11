@@ -25,7 +25,7 @@ export async function getCloudSavedTeams(userId) {
  * Enforces max-20 by deleting the oldest if at the limit before inserting.
  * Returns the new row on success, null on error.
  */
-export async function saveTeamCloud(userId, { roster, slots, results, config, playoffRun = null }) {
+export async function saveTeamCloud(userId, { roster, slots, results, config, playoffRun = null, name = '' }) {
   if (!supabase || !userId) return null;
   try {
     // Enforce 20-team limit: delete oldest if at cap
@@ -60,6 +60,7 @@ export async function saveTeamCloud(userId, { roster, slots, results, config, pl
         slots,
         results,
         config,
+        name: name.trim() || null,
       })
       .select()
       .single();
@@ -67,6 +68,22 @@ export async function saveTeamCloud(userId, { roster, slots, results, config, pl
     if (error) throw error;
     return data;
   } catch { return null; }
+}
+
+/**
+ * Renames a saved team. Empty name clears it back to the auto title.
+ * Returns true on success, false on error.
+ */
+export async function renameTeamCloud(userId, teamId, name) {
+  if (!supabase || !userId || !teamId) return false;
+  try {
+    const { error } = await supabase
+      .from('saved_teams')
+      .update({ name: name.trim() || null })
+      .eq('id', teamId)
+      .eq('user_id', userId);
+    return !error;
+  } catch { return false; }
 }
 
 /**

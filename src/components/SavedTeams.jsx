@@ -1,7 +1,7 @@
 import { useState, useEffect } from 'react';
-import { getSavedTeams, deleteSavedTeam } from '../utils/savedTeams.js';
+import { getSavedTeams, deleteSavedTeam, renameSavedTeam } from '../utils/savedTeams.js';
 import { useAuth } from '../hooks/useAuth.jsx';
-import { getCloudSavedTeams, deleteTeamCloud } from '../utils/savedTeamsCloud.js';
+import { getCloudSavedTeams, deleteTeamCloud, renameTeamCloud } from '../utils/savedTeamsCloud.js';
 import { getSeasonNarrative } from '../utils/simulate.js';
 import styles from './SavedTeams.module.css';
 
@@ -106,18 +106,42 @@ function getPlayoffRounds(entry) {
 }
 
 // ── Card ──────────────────────────────────────────────────────────────────────
-function TeamCard({ entry, onView, onDelete }) {
-  const { narrative, wins, losses, ties, ovr, mode, madePlayoffs, wonSuperBowl, savedAt } = entry;
+function TeamCard({ entry, onView, onDelete, onRename }) {
+  const { narrative, wins, losses, ties, ovr, mode, madePlayoffs, wonSuperBowl, savedAt, name } = entry;
   const rec    = ties > 0 ? `${wins}–${losses}–${ties}` : `${wins}–${losses}`;
   const eraKey = getEraKey(entry.config);
   const eraLbl = ERA_LABEL[eraKey] || eraKey;
+
+  const [editing, setEditing] = useState(false);
+  const [draft,   setDraft]   = useState(name ?? '');
+
+  function commit() {
+    setEditing(false);
+    if ((draft.trim() || null) !== (name ?? null)) onRename(entry.id, draft);
+  }
 
   return (
     <div className={styles.card}>
       <div className={styles.cardTop}>
         <span className={styles.cardEmoji}>{narrative.emoji}</span>
         <div className={styles.cardInfo}>
-          <span className={styles.cardTitle}>{narrative.title}</span>
+          {editing ? (
+            <input
+              className={styles.nameInput}
+              value={draft}
+              maxLength={40}
+              autoFocus
+              placeholder="Name your squad"
+              onChange={e => setDraft(e.target.value)}
+              onBlur={commit}
+              onKeyDown={e => {
+                if (e.key === 'Enter')  commit();
+                if (e.key === 'Escape') { setDraft(name ?? ''); setEditing(false); }
+              }}
+            />
+          ) : (
+            <span className={styles.cardTitle}>{name || narrative.title}</span>
+          )}
           <span className={styles.cardMeta}>
             OVR {ovr} · {mode === 'pro' ? 'Pro' : 'Casual'} · {formatDate(savedAt)}
             <span className={styles.eraBadge}>{eraLbl}</span>
@@ -129,6 +153,13 @@ function TeamCard({ entry, onView, onDelete }) {
       </div>
       <div className={styles.cardActions}>
         <button className={styles.viewBtn} onClick={() => onView(entry)}>View Roster</button>
+        <button
+          className={styles.renameBtn}
+          onClick={() => { setDraft(name ?? ''); setEditing(true); }}
+          title={name ? 'Rename team' : 'Name this team'}
+        >
+          ✏️
+        </button>
         <button className={styles.deleteBtn} onClick={() => onDelete(entry.id)}>✕</button>
       </div>
     </div>
@@ -155,7 +186,7 @@ function RosterModal({ entry, onClose }) {
           <span className={styles.modalEmoji}>{narrative.emoji}</span>
           <div className={styles.modalHeadingGroup}>
             <h2 className={styles.modalTitle}>
-              {narrative.title.split('—')[1]?.trim() || narrative.title}
+              {entry.name || narrative.title.split('—')[1]?.trim() || narrative.title}
             </h2>
             <span className={styles.modalRecord}>{rec}</span>
           </div>
@@ -269,6 +300,13 @@ export default function SavedTeams({ onBack }) {
     }
   }
 
+  async function handleRename(id, name) {
+    const clean = name.trim() || null;
+    setTeams(prev => prev.map(t => (t.id === id ? { ...t, name: clean } : t)));
+    if (user) await renameTeamCloud(user.id, id, name);
+    else      renameSavedTeam(id, name);
+  }
+
   if (loading) {
     return (
       <div className={styles.page}>
@@ -333,6 +371,7 @@ export default function SavedTeams({ onBack }) {
               entry={entry}
               onView={setViewing}
               onDelete={handleDelete}
+              onRename={handleRename}
             />
           ))}
         </div>
